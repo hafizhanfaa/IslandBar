@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms> <!-- WinForms + GDI+ : jauh lebih ringan dari WPF -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>IslandBar</AssemblyName>
+    <Version>2.32.1</Version>
+    <Authors>HFA</Authors>
+    <Copyright>Copyright (c) 2026 HFA</Copyright>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>   <!-- ikon exe / pintasan -->
+    <RootNamespace>IslandBar</RootNamespace>
+    <NoWarn>$(NoWarn);WFO5001</NoWarn>   <!-- Application.SetColorMode (tema gelap WinForms) -->
+
+    <!-- Satu file .exe, tidak perlu install .NET di komputer tujuan -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Tanpa kompresi: assembly di-memory-map (bukan didekompres ke heap) -> memori privat lebih kecil, start lebih cepat -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+
+    <!-- Ringan: tanpa JIT saat start, tanpa thread GC latar, tanpa ICU, tanpa profiling PGO -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>false</TieredPGO>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- GC lebih rajin mengembalikan memori -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Logo untuk ikon tray (dibaca saat berjalan) -->
+    <EmbeddedResource Include="Assets\icon.ico" LogicalName="icon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Hanya paket yang dipakai: loopback WASAPI + FFT -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+</Project>
