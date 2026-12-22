@@ -21,7 +21,10 @@ Copyright (c) Mark Heath and contributors. https://github.com/naudio/NAudio
 ### .NET and Windows Forms (MIT License)
 Copyright (c) .NET Foundation and Contributors. https://github.com/dotnet/runtime
 
-Teks Lisensi MIT / MIT License text:
+### Inno Setup
+Pemasang `IslandBar-Setup.exe` dibuat dengan Inno Setup, Copyright (c) Jordan Russell dan Martijn Laan. https://jrsoftware.org/isinfo.php. Terjemahan Indonesianya oleh MozaikTM, diperbarui oleh Edward Tie. / The installer is made with Inno Setup; Indonesian translation by MozaikTM, updated by Edward Tie.
+
+Teks Lisensi MIT / MIT License text (NAudio, .NET):
 
 > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 >

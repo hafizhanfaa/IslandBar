@@ -1,4 +1,6 @@
 @echo off
+REM Dipasang lewat IslandBar-Setup.exe: pakai penghapusnya supaya tidak tersisa di daftar aplikasi Windows
+if exist "%LOCALAPPDATA%\IslandBar\unins000.exe" start "" "%LOCALAPPDATA%\IslandBar\unins000.exe" & exit /b
 taskkill /im IslandBar.exe /f >nul 2>nul
 rmdir /s /q "%LOCALAPPDATA%\IslandBar" 2>nul
 del "%APPDATA%\Microsoft\Windows\Start Menu\Programs\IslandBar.lnk" 2>nul

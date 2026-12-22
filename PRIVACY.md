@@ -8,11 +8,11 @@ IslandBar tidak punya akun, tidak memakai analitik atau telemetri, dan tidak men
 Pengaturan disimpan hanya di komputer Anda. Aplikasi menghubungi layanan luar hanya untuk cuaca, nama wilayah, dan lirik.
 
 ### Disimpan di komputer
-- Pengaturan, termasuk daftar wilayah cuaca: registri `HKCU\Software\IslandBar` (dihapus oleh `uninstall.bat`).
-- Bila "Mulai bersama Windows" dinyalakan: entri startup dan jeda startup Windows (`Explorer\Serialize`) di registri akun ini. Dikembalikan saat opsi dimatikan atau oleh `uninstall.bat`.
+- Pengaturan, termasuk daftar wilayah cuaca: registri `HKCU\Software\IslandBar` (dihapus saat IslandBar dihapus).
+- Bila "Mulai bersama Windows" dinyalakan: entri startup dan jeda startup Windows (`Explorer\Serialize`) di registri akun ini. Dikembalikan saat opsi dimatikan atau saat IslandBar dihapus.
 - Cuaca terakhir, termasuk nama wilayahnya: `%LOCALAPPDATA%\IslandBar\weather.json`, supaya cuaca langsung tampil saat aplikasi mulai.
 - Catatan galat dan catatan deteksi layar penuh: `apps.log` (maks. ±200 KB) dan `fullscreen.log` (maks. ±60 KB) di folder yang sama. `fullscreen.log` berisi jam, nama aplikasi yang sedang di depan, dan nama aplikasi di bawah kursor saat pil diklik. Tidak dikirim ke mana pun.
-- Folder itu dihapus oleh `uninstall.bat`.
+- Folder itu dihapus saat IslandBar dihapus.
 
 ### Dikirim ke layanan luar
 Setiap layanan otomatis melihat alamat IP Anda, seperti pada permintaan internet biasa.
@@ -35,7 +35,7 @@ Setiap layanan otomatis melihat alamat IP Anda, seperti pada permintaan internet
 - Lokasi Windows: izinnya dapat ditolak; aplikasi lalu memakai perkiraan dari IP untuk "lokasi saya".
 
 ### Kendali Anda
-Matikan pil cuaca di Pengaturan atau lirik lewat tombol Lirik di popup untuk menghentikan permintaan terkait. Tolak izin lokasi Windows untuk tidak memakai lokasi perangkat (perkiraan dari IP tetap dipakai selama pil cuaca aktif). `uninstall.bat` menghapus aplikasi dan pengaturannya.
+Matikan pil cuaca di Pengaturan atau lirik lewat tombol Lirik di popup untuk menghentikan permintaan terkait. Tolak izin lokasi Windows untuk tidak memakai lokasi perangkat (perkiraan dari IP tetap dipakai selama pil cuaca aktif). Menghapus IslandBar dari Pengaturan Windows (atau dengan `uninstall.bat`) ikut menghapus pengaturannya.
 
 ## English
 
@@ -43,11 +43,11 @@ IslandBar has no account, uses no analytics or telemetry, and never sells or sha
 Settings are stored on your computer only. The app contacts outside services only for weather, place names and lyrics.
 
 ### Stored on this computer
-- Settings, including saved weather regions: registry `HKCU\Software\IslandBar` (removed by `uninstall.bat`).
-- If "Start with Windows" is on: a startup entry and the Windows startup delay (`Explorer\Serialize`) in this account's registry. Restored when the option is turned off or by `uninstall.bat`.
+- Settings, including saved weather regions: registry `HKCU\Software\IslandBar` (removed when IslandBar is uninstalled).
+- If "Start with Windows" is on: a startup entry and the Windows startup delay (`Explorer\Serialize`) in this account's registry. Restored when the option is turned off or when IslandBar is uninstalled.
 - Last weather, including its place name: `%LOCALAPPDATA%\IslandBar\weather.json`, so weather shows immediately when the app starts.
 - Error log and fullscreen-detection log: `apps.log` (max. about 200 KB) and `fullscreen.log` (max. about 60 KB) in the same folder. `fullscreen.log` holds times, the name of the foreground app, and the name of the app under the cursor when a pill is clicked. Never sent anywhere.
-- `uninstall.bat` removes that folder.
+- That folder is removed when IslandBar is uninstalled.
 
 ### Sent to outside services
 Every service automatically sees your IP address, as with any internet request.
@@ -70,4 +70,4 @@ Every service automatically sees your IP address, as with any internet request.
 - Windows location: permission may be denied; the app then uses an IP-based estimate for "my location".
 
 ### Your controls
-Turn off the weather pill in Settings, or lyrics with the Lyrics button in the popup, to stop the related requests. Deny Windows location permission to avoid using the device location (the IP-based estimate is still used while the weather pill is on). `uninstall.bat` removes the app and its settings.
+Turn off the weather pill in Settings, or lyrics with the Lyrics button in the popup, to stop the related requests. Deny Windows location permission to avoid using the device location (the IP-based estimate is still used while the weather pill is on). Uninstalling IslandBar from Windows Settings (or with `uninstall.bat`) also removes its settings.

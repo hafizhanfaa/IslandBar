@@ -32,14 +32,12 @@ IslandBar menampilkan dua pil kecil di taskbar. Satu berisi lagu yang sedang dip
 
 ## Pasang
 
-Butuh Windows 10 versi 2004 atau lebih baru (64-bit) dan koneksi internet.
+1. Unduh [IslandBar-Setup.exe](https://github.com/hafizhanfaa/IslandBar/releases/latest/download/IslandBar-Setup.exe).
+2. Klik dua kali, lalu ikuti petunjuknya.
 
-1. Unduh proyek ini: **Code > Download ZIP**, lalu ekstrak.
-2. Klik dua kali `install.bat`.
+Untuk Windows 10 versi 2004 atau lebih baru, 64-bit. Tidak perlu memasang .NET dan tidak perlu izin administrator. File setup ini belum ditandatangani secara digital, jadi Windows SmartScreen bisa menampilkan peringatan: pilih **Info selengkapnya > Tetap jalankan**.
 
-Skrip itu memasang .NET 10 SDK bila belum ada, membangun aplikasi, lalu menjalankannya. Untuk memperbarui, jalankan lagi `install.bat` dari versi yang baru.
-
-Untuk menghapus IslandBar beserta pengaturannya, jalankan `uninstall.bat`.
+Untuk memperbarui, jalankan file setup yang baru. Untuk menghapus IslandBar beserta pengaturannya, buka **Pengaturan Windows > Aplikasi**.
 
 ## Cara pakai
 
@@ -58,7 +56,7 @@ IslandBar tidak punya akun dan tidak mengumpulkan data pemakaian. Aplikasi hanya
 
 ## Untuk pengembang
 
-Dibuat dengan C#, .NET 10, dan WinForms. `build.bat` menghasilkan `dist\IslandBar.exe` tanpa memasangnya.
+Dibuat dengan C#, .NET 10, dan WinForms. `build.bat` menghasilkan `dist\IslandBar.exe` tanpa memasangnya. `buat-setup.bat` membuat `dist\IslandBar-Setup.exe`. `install.bat` membangun dari kode sumber dan langsung memasangnya.
 
 ## Lisensi
 
