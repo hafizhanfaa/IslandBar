@@ -4,6 +4,10 @@ Pemutar musik dan cuaca di taskbar Windows, tepat di sebelah jam.
 
 IslandBar menampilkan dua pil kecil di taskbar. Satu berisi lagu yang sedang diputar beserta spektrum audionya, satu lagi berisi cuaca di tempatmu. Arahkan kursor ke salah satunya untuk membuka detailnya.
 
+![Popup cuaca, halaman detail, dan pil di taskbar](docs/pratinjau.png)
+
+<sub>Ilustrasi tampilan dengan data contoh.</sub>
+
 ## Fitur
 
 **Musik**
