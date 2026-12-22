@@ -58,7 +58,7 @@ IslandBar tidak punya akun dan tidak mengumpulkan data pemakaian. Aplikasi hanya
 
 ## Untuk pengembang
 
-Dibuat dengan C#, .NET 10, dan WinForms. `build.bat` menghasilkan `dist\IslandBar.exe` tanpa memasangnya. Perubahan tiap versi ada di [CHANGELOG.md](CHANGELOG.md).
+Dibuat dengan C#, .NET 10, dan WinForms. `build.bat` menghasilkan `dist\IslandBar.exe` tanpa memasangnya.
 
 ## Lisensi
 

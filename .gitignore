@@ -5,3 +5,4 @@ dist/
 *.user
 *.log
 Claude outputs/
+CHANGELOG.md
