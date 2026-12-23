@@ -45,11 +45,29 @@ internal sealed class LegalForm : Form
         Controls.Add(_rb);
         Build();
         _rb.Select(0, 0);
+        Ui.ThemeChanged += Retheme;
+    }
+
+    void Retheme()
+    {
+        BackColor = Ui.Bg;
+        _rb.BackColor = Ui.Bg;
+        _rb.ForeColor = Ui.Text;
+        _rb.Clear();
+        Build();
+        _rb.Select(0, 0);
+        if (IsHandleCreated) Ui.Dwm(Handle, 20, Ui.Light ? 0 : 1);
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Ui.Dwm(Handle, 20, Ui.Light ? 0 : 1);           // bilah judul gelap / terang
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _hf.Dispose(); _bf.Dispose(); _rb.Dispose(); if (_cur == this) _cur = null; }
+        if (disposing) { Ui.ThemeChanged -= Retheme; _hf.Dispose(); _bf.Dispose(); _rb.Dispose(); if (_cur == this) _cur = null; }
         base.Dispose(disposing);
     }
 
@@ -60,7 +78,7 @@ internal sealed class LegalForm : Form
         _rb.AppendText(t + "\n");
     }
     void H(string t) { Add("\n" + t, _hf, Ui.Text); }
-    void P(string t) { Add(t, _bf, Color.FromArgb(204, 208, 216)); }
+    void P(string t) { Add(t, _bf, Ui.Mix(Ui.Text, Ui.Dim, 0.4f)); }
 
     void Build()
     {

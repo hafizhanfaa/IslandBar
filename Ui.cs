@@ -9,15 +9,69 @@ internal enum Glyph { Display, Sliders, Bolt, Info, Power }
 /// <summary>Warna, font, dan gambar dasar untuk jendela pengaturan dan menu tray.</summary>
 internal static class Ui
 {
-    public static readonly Color Bg = Color.FromArgb(24, 24, 24);
-    public static readonly Color Side = Color.FromArgb(19, 19, 19);
-    public static readonly Color Card = Color.FromArgb(33, 33, 33);
-    public static readonly Color Input = Color.FromArgb(28, 28, 28);
-    public static readonly Color Line = Color.FromArgb(50, 50, 50);
-    public static readonly Color Text = Color.FromArgb(242, 242, 242);
-    public static readonly Color Dim = Color.FromArgb(160, 160, 160);
-    public static readonly Color Accent = Color.FromArgb(236, 236, 236);        // netral: penekanan memakai terang-gelap, bukan warna
-    public static readonly Color Danger = Color.FromArgb(240, 92, 88);
+    // Warna mengikuti tema (Settings.Theme): netral, penekanan memakai terang-gelap, bukan warna
+    public static bool Light { get; private set; }
+    public static Color Bg { get; private set; }
+    public static Color Side { get; private set; }
+    public static Color Card { get; private set; }
+    public static Color Input { get; private set; }
+    public static Color Line { get; private set; }
+    public static Color Text { get; private set; }
+    public static Color Dim { get; private set; }
+    public static Color Accent { get; private set; }
+    public static Color Danger { get; private set; }
+
+    /// <summary>Dipanggil (di thread UI) setelah tema berganti antara gelap dan terang.</summary>
+    public static event Action? ThemeChanged;
+
+    static Ui()
+    {
+        Paint(WantLight());
+        Settings.Changed += ApplyTheme;
+    }
+
+    static bool WantLight() => Settings.Theme == 2 || (Settings.Theme == 0 && WindowsLight());
+
+    // Mode aplikasi Windows (Pengaturan > Personalisasi > Warna)
+    static bool WindowsLight()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return k?.GetValue("AppsUseLightTheme") is int v && v != 0;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>Cocokkan warna dengan pilihan tema dan mode Windows saat ini.</summary>
+    public static void ApplyTheme()
+    {
+        bool want = WantLight();
+        if (want == Light) return;
+        Paint(want);
+        ThemeChanged?.Invoke();
+    }
+
+    static void Paint(bool light)
+    {
+        static Color N(int v) => Color.FromArgb(v, v, v);
+        Light = light;
+        Bg = N(light ? 249 : 24);
+        Side = N(light ? 240 : 19);
+        Card = N(light ? 255 : 33);
+        Input = N(light ? 255 : 28);
+        Line = N(light ? 222 : 50);
+        Text = N(light ? 27 : 242);
+        Dim = N(light ? 96 : 160);
+        Accent = N(light ? 34 : 236);
+        Danger = light ? Color.FromArgb(188, 40, 36) : Color.FromArgb(240, 92, 88);
+    }
+
+    /// <summary>Lapisan sorot: putih tipis di tema gelap, hitam tipis di tema terang.</summary>
+    public static Color Veil(int a) => Alpha(Light ? Color.Black : Color.White, a);
+
+    /// <summary>Warna kartu yang sedikit ditonjolkan untuk kotak dan tombol di atasnya.</summary>
+    public static Color Raise(float t) => Mix(Card, Light ? Color.Black : Color.White, Light ? t * 0.6f : t);
 
     public static readonly bool IsWin11 = Environment.OSVersion.Version.Build >= 22000;
 
@@ -94,12 +148,12 @@ internal static class Ui
     {
         pos = Math.Clamp(pos, 0f, 1f);
         float w = 42 * s, h = 24 * s;
-        var track = Mix(Color.FromArgb(74, 74, 74), Accent, pos);
+        var track = Mix(Light ? Color.FromArgb(140, 140, 140) : Color.FromArgb(74, 74, 74), Accent, pos);
         using (var p = Round(new RectangleF(x, y, w, h), h / 2))
         using (var b = new SolidBrush(track)) g.FillPath(b, p);
         float r = (hot ? 8.5f : 8f) * s;
         float cx = x + 12 * s + (w - 24 * s) * pos, cy = y + h / 2;
-        using var kb = new SolidBrush(Mix(Color.White, Bg, pos));             // kenop gelap di atas jalur terang saat menyala
+        using var kb = new SolidBrush(Mix(Color.White, Bg, pos));             // saat menyala: kenop berlawanan terang dengan jalurnya
         g.FillEllipse(kb, cx - r, cy - r, r * 2, r * 2);
     }
 
@@ -156,6 +210,9 @@ internal static class Ui
         float u = h / 256f, d = 116 * u, split = 112 * u;
         using (var tile = Round(new RectangleF(x, y, h, h), 58 * u))
         using (var tb = new LinearGradientBrush(new RectangleF(x, y - 1, h, h + 2), Color.White, Color.FromArgb(0xC3, 0xD2, 0xEE), 90f)) g.FillPath(tb, tile);
+        if (Light)                                                            // tepi tipis supaya bagian bawah yang putih tidak hilang di latar terang
+            using (var edge = Round(new RectangleF(x + 0.5f, y + 0.5f, h - 1, h - 1), 58 * u))
+            using (var ep = new Pen(Color.FromArgb(34, 0, 0, 0), 1f)) g.DrawPath(ep, edge);
         using (var sky = new GraphicsPath())
         {
             sky.AddArc(x, y, d, d, 180, 90);

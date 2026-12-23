@@ -33,6 +33,7 @@ internal static class Settings
     public static bool WeatherAlerts { get; set; } = true;         // spanduk peringatan cuaca buruk
     public static bool BatterySaver { get; set; } = true;          // saat memakai baterai: animasi latar (spektrum, awan, hujan) dibatasi ±30 fps
     public static int Lang { get; set; } = 0;                      // bahasa tampilan cuaca: 0 Indonesia, 1 English
+    public static int Theme { get; set; } = 0;                     // tema menu tray dan jendela Pengaturan: 0 = ikut Windows, 1 = gelap, 2 = terang
     public static int TempUnit { get; set; } = 0;                  // 0 Celsius, 1 Fahrenheit, 2 Kelvin
     public static string WeatherCity { get; set; } = "";           // kosong = lokasi otomatis; (opsional) isi di registri untuk memilih kota
 
@@ -67,6 +68,7 @@ internal static class Settings
             WeatherAlerts = B(k, nameof(WeatherAlerts), true);
             BatterySaver = B(k, nameof(BatterySaver), true);
             Lang = k?.GetValue(nameof(Lang)) is int lg ? Math.Clamp(lg, 0, 1) : 0;
+            Theme = k?.GetValue(nameof(Theme)) is int th ? Math.Clamp(th, 0, 2) : 0;
             TempUnit = k?.GetValue(nameof(TempUnit)) is int tu ? Math.Clamp(tu, 0, 2) : 0;
             WeatherCity = k?.GetValue(nameof(WeatherCity)) as string ?? "";
             WeatherPlaces = k?.GetValue(nameof(WeatherPlaces)) as string ?? "";
@@ -102,6 +104,7 @@ internal static class Settings
             W(nameof(WeatherAlerts), WeatherAlerts);
             W(nameof(BatterySaver), BatterySaver);
             k.SetValue(nameof(Lang), Math.Clamp(Lang, 0, 1), RegistryValueKind.DWord);
+            k.SetValue(nameof(Theme), Math.Clamp(Theme, 0, 2), RegistryValueKind.DWord);
             k.SetValue(nameof(TempUnit), Math.Clamp(TempUnit, 0, 2), RegistryValueKind.DWord);
             k.SetValue(nameof(WeatherCity), WeatherCity ?? "", RegistryValueKind.String);
             k.SetValue(nameof(WeatherPlaces), WeatherPlaces ?? "", RegistryValueKind.String);
@@ -115,7 +118,7 @@ internal static class Settings
     {
         PopupMode = 0; Monitor = 0; BarLeft = false; BarDrag = false; BarOrder = "MBW"; CompactBar = false; CompactWeather = false; WeatherPill = 0; SpectrumMode = 1; BlurBackground = true; TrackTransition = true; SmartAccent = true;
         ClickLyricSeek = true; KeyboardSeek = true; SeekStepSec = 5; ScrollSpeed = 3;
-        HideOnFullscreen = true; MusicBar = true; WeatherBar = true; WeatherAlerts = true; BatterySaver = true; Lang = 0; TempUnit = 0; WeatherCity = ""; WeatherPlaces = "";
+        HideOnFullscreen = true; MusicBar = true; WeatherBar = true; WeatherAlerts = true; BatterySaver = true; Lang = 0; Theme = 0; TempUnit = 0; WeatherCity = ""; WeatherPlaces = "";
         Save();
     }
 

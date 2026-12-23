@@ -5,7 +5,7 @@ namespace IslandBar;
 
 /// <summary>
 /// Menu klik ikon tray, digambar sendiri (bukan ContextMenuStrip): logo + nama (dan lagu bila ada musik), Pengaturan,
-/// "Mulai bersama Windows", lalu Keluar, dipisah garis tipis. Hanya warna netral. Menutup sendiri saat kehilangan fokus / Esc.
+/// "Mulai bersama Windows", lalu Keluar, dipisah garis tipis. Hanya warna netral, gelap atau terang sesuai tema. Menutup sendiri saat kehilangan fokus / Esc.
 /// Bisa dipakai dengan keyboard (panah atau Tab untuk berpindah, Enter / Spasi untuk memilih). Timer animasi hanya hidup selama menu terbuka.
 /// </summary>
 sealed class TrayMenu : Form
@@ -87,6 +87,9 @@ sealed class TrayMenu : Form
     {
         if (Environment.TickCount64 - _hiddenAt < 250) return;    // klik ikon saat menu terbuka = menutup (bukan membuka lagi)
 
+        Ui.ApplyTheme();
+        BackColor = Ui.Bg;
+        if (Ui.IsWin11 && IsHandleCreated) Ui.Dwm(Handle, 34, Ui.Cref(Ui.Line));
         _s = Math.Max(1f, DeviceDpi / 96f);
         _np = _bar.NowPlaying;
         _startup = TrayApp.IsStartupEnabled();
@@ -202,7 +205,7 @@ sealed class TrayMenu : Form
         if (hv > 0.01f)
         {
             using var hp = Ui.Round(r, 8 * s);
-            using var hb = new SolidBrush(Ui.Alpha(Color.White, (int)(17 * hv)));
+            using var hb = new SolidBrush(Ui.Veil((int)(17 * hv)));
             g.FillPath(hb, hp);
         }
         Ui.Icon(g, glyph, r.X + 22 * s, r.Y + r.Height / 2, s * 0.92f, Ui.Mix(Ui.Dim, Ui.Text, hv));

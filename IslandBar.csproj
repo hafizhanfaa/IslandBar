@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>IslandBar</AssemblyName>
-    <Version>2.34.5</Version>
+    <Version>2.35.0</Version>
     <Authors>HFA</Authors>
     <Copyright>Copyright (c) 2026 HFA</Copyright>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>   <!-- ikon exe / pintasan -->

@@ -33,12 +33,20 @@ sealed class TrayApp : ApplicationContext
         _bar.Show();
         Settings.Changed += SyncMirror;
         SystemEvents.DisplaySettingsChanged += OnDisplays;
+        SystemEvents.UserPreferenceChanged += OnPreference;
         SyncMirror();
     }
 
     void OnDisplays(object? s, EventArgs e)
     {
         try { _bar.BeginInvoke(new Action(SyncMirror)); } catch { }
+    }
+
+    // Windows berpindah mode gelap / terang saat jendela Pengaturan terbuka
+    void OnPreference(object? s, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category != UserPreferenceCategory.General) return;
+        try { _bar.BeginInvoke(new Action(Ui.ApplyTheme)); } catch { }
     }
 
     // Mode "Kedua monitor": bar kedua di monitor kedua (hanya bila monitor itu ada), dibuat / dibuang mengikuti pengaturan dan colok-cabut monitor
@@ -65,6 +73,7 @@ sealed class TrayApp : ApplicationContext
         _tray.Dispose();
         Settings.Changed -= SyncMirror;
         SystemEvents.DisplaySettingsChanged -= OnDisplays;
+        SystemEvents.UserPreferenceChanged -= OnPreference;
         _menu.Dispose();
         _bar.Peer = null;
         _bar2?.Dispose();

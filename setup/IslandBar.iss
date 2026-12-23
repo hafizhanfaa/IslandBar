@@ -68,6 +68,12 @@ en.Tersimpan=Your settings are kept.
 id.Tersimpan=Pengaturanmu tetap tersimpan.
 en.Mulai=Start when I sign in to Windows
 id.Mulai=Jalankan saat masuk ke Windows
+en.Setuju=I agree to the license and privacy policy
+id.Setuju=Saya menyetujui lisensi dan kebijakan privasi
+en.Baca=Read the <a id="lisensi">license</a> and <a id="privasi">privacy policy</a>
+id.Baca=Baca <a id="lisensi">lisensi</a> dan <a id="privasi">kebijakan privasi</a>
+en.BacaPolos=Read the license and privacy policy
+id.BacaPolos=Baca lisensi dan kebijakan privasi
 en.Pasang=&Install
 id.Pasang=&Pasang
 en.Perbarui=&Update
@@ -107,11 +113,13 @@ Type: dirifempty; Name: "{app}"
 const
   Jeda = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize';
   Milik = 'Software\IslandBar';
+  Halaman = 'https://github.com/hafizhanfaa/IslandBar/blob/main/';
 
 var
   Baru: Boolean;
   Keterangan, Status, Persen, Tersimpan: TNewStaticText;
-  KotakMulai, KotakBuka: TNewCheckBox;
+  KotakMulai, KotakSetuju, KotakBuka: TNewCheckBox;
+  Tautan: TNewLinkLabel;
   Jalur, Isi: TBitmapImage;
 
 function PakaiMulai: Boolean;
@@ -160,25 +168,51 @@ begin
   end;
 end;
 
-{ Kotak centang di tengah jendela. Lebarnya diukur dari teksnya }
-function BuatKotak(const Isinya: String): TNewCheckBox;
+{ Lebar satu baris teks dengan huruf ukuran 10 }
+function LebarTeks(const Isinya: String): Integer;
 var
   Ukur: TNewStaticText;
-  W: Integer;
 begin
   Ukur := TNewStaticText.Create(WizardForm);
   Ukur.Visible := False;
   Ukur.Parent := WizardForm;
   Ukur.Font.Size := 10;
   Ukur.Caption := Isinya;
-  W := Ukur.Width + Px(28);
+  Result := Ukur.Width;
   Ukur.Free;
+end;
+
+{ Kotak centang di tengah jendela }
+function BuatKotak(const Isinya: String; Y: Integer; Nyala: Boolean): TNewCheckBox;
+var
+  W: Integer;
+begin
+  W := LebarTeks(Isinya) + Px(28);
   Result := TNewCheckBox.Create(WizardForm);
   Result.Parent := WizardForm;
   Result.Font.Size := 10;
   Result.Caption := Isinya;
-  Result.Checked := True;
-  Result.SetBounds((WizardForm.ClientWidth - W) div 2, Px(288), W, Px(24));
+  Result.Checked := Nyala;
+  Result.SetBounds((WizardForm.ClientWidth - W) div 2, Px(Y), W, Px(24));
+end;
+
+{ Tombol Pasang baru aktif setelah lisensi dan kebijakan privasi disetujui. Hanya diminta pada pemasangan pertama }
+procedure PeriksaSetuju(Sender: TObject);
+begin
+  if Baru and (WizardForm.CurPageID = wpWelcome) then
+    WizardForm.NextButton.Enabled := KotakSetuju.Checked;
+end;
+
+procedure BukaTautan(Sender: TObject; const Link: string; LinkType: TSysLinkType);
+var
+  Kode: Integer;
+  Berkas: String;
+begin
+  if Link = 'lisensi' then
+    Berkas := 'LICENSE'
+  else
+    Berkas := 'PRIVACY.md';
+  ShellExec('open', Halaman + Berkas, '', '', SW_SHOWNORMAL, ewNoWait, Kode);
 end;
 
 { Persegi satu warna untuk bilah proses }
@@ -206,12 +240,25 @@ begin
   Nama := BuatTeks('IslandBar', 40, 132, 400, 38, taCenter, False);
   Nama.Font.Name := 'Segoe UI Semibold';
   Nama.Font.Size := 20;
-  Keterangan := BuatTeks('', 40, 172, 400, 90, taCenter, True);
-  Tersimpan := BuatTeks(CustomMessage('Tersimpan'), 40, 290, 400, 22, taCenter, True);
+  Keterangan := BuatTeks('', 40, 172, 400, 44, taCenter, True);
+  Tersimpan := BuatTeks(CustomMessage('Tersimpan'), 40, 276, 400, 22, taCenter, True);
   Status := BuatTeks('', 40, 314, 300, 22, taLeftJustify, False);
   Persen := BuatTeks('0%', 340, 314, 100, 22, taRightJustify, True);
-  KotakMulai := BuatKotak(CustomMessage('Mulai'));
-  KotakBuka := BuatKotak(CustomMessage('Buka'));
+  KotakMulai := BuatKotak(CustomMessage('Mulai'), 238, True);
+  KotakSetuju := BuatKotak(CustomMessage('Setuju'), 270, WizardSilent);
+  KotakSetuju.OnClick := @PeriksaSetuju;
+  KotakBuka := BuatKotak(CustomMessage('Buka'), 270, True);
+  { Kedua kotak rata kiri satu sama lain }
+  KotakMulai.Left := KotakSetuju.Left;
+
+  Tautan := TNewLinkLabel.Create(WizardForm);
+  Tautan.Parent := WizardForm;
+  Tautan.AutoSize := False;
+  Tautan.Font.Size := 10;
+  Tautan.Caption := CustomMessage('Baca');
+  Tautan.OnLinkClick := @BukaTautan;
+  Tautan.Width := LebarTeks(CustomMessage('BacaPolos')) + Px(6);
+  Tautan.SetBounds((WizardForm.ClientWidth - Tautan.Width) div 2, Px(366), Tautan.Width, Px(22));
 
   if IsDarkInstallMode then begin
     Jalur := BuatBidang($373737);
@@ -224,7 +271,7 @@ begin
 
   WizardForm.NextButton.Anchors := [akLeft, akTop];
   WizardForm.NextButton.Font.Size := 10;
-  WizardForm.NextButton.SetBounds(Px(40), Px(332), Px(400), Px(44));
+  WizardForm.NextButton.SetBounds(Px(40), Px(310), Px(400), Px(44));
 
   { Tombol Batal digeser ke luar jendela, bukan disembunyikan: tombol X di bilah judul hanya aktif selama tombol ini ada }
   WizardForm.BackButton.TabStop := False;
@@ -242,6 +289,8 @@ begin
 
   KotakMulai.Visible := Awal and Baru;
   Tersimpan.Visible := Awal and not Baru;
+  KotakSetuju.Visible := Awal and Baru;
+  Tautan.Visible := Awal;
   KotakBuka.Visible := Akhir;
   Status.Visible := CurPageID = wpInstalling;
   Persen.Visible := CurPageID = wpInstalling;
@@ -263,6 +312,7 @@ begin
     WizardForm.NextButton.Caption := CustomMessage('Selesai');
   end else if CurPageID = wpPreparing then begin
     { Hanya tampil bila setup tidak bisa dilanjutkan, misalnya Windows perlu dimulai ulang dulu. Setup tidak ikut memulai ulang }
+    Keterangan.Height := Px(130);
     Keterangan.Caption := WizardForm.PreparingLabel.Caption;
     WizardForm.PreparingNoRadio.Checked := True;
     WizardForm.NextButton.Caption := CustomMessage('Selesai');
@@ -274,6 +324,7 @@ begin
     Keterangan.Caption := CustomMessage('KeVersi');
     WizardForm.NextButton.Caption := CustomMessage('Perbarui');
   end;
+  PeriksaSetuju(nil);
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;

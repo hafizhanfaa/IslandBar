@@ -14,6 +14,7 @@ sealed class SettingsForm : Form
 
     public static void ShowSingle()
     {
+        Ui.ApplyTheme();
         if (_inst == null || _inst.IsDisposed) _inst = new SettingsForm();
         if (_inst.WindowState == FormWindowState.Minimized) _inst.WindowState = FormWindowState.Normal;
         _inst.Show();
@@ -37,12 +38,31 @@ sealed class SettingsForm : Form
         float s = Math.Max(1f, DeviceDpi / 96f);
         ClientSize = new Size((int)Math.Round(W * s), (int)Math.Round(H * s));
         Controls.Add(new Canvas { Dock = DockStyle.Fill });
+        Ui.ThemeChanged += Retheme;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) Ui.ThemeChanged -= Retheme;
+        base.Dispose(disposing);
+    }
+
+    void Retheme()
+    {
+        BackColor = Ui.Bg;
+        if (IsHandleCreated) TintTitle();
+        if (Controls.Count > 0 && Controls[0] is Canvas cv) cv.Retheme();
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Ui.Dwm(Handle, 20, 1);                          // bilah judul gelap
+        TintTitle();
+    }
+
+    void TintTitle()
+    {
+        Ui.Dwm(Handle, 20, Ui.Light ? 0 : 1);           // bilah judul gelap / terang
         Ui.Dwm(Handle, 35, Ui.Cref(Ui.Side));           // warna bilah judul menyatu dengan sidebar
         Ui.Dwm(Handle, 36, Ui.Cref(Ui.Text));
     }
@@ -167,7 +187,7 @@ sealed class SettingsForm : Form
             DrawText(g, r, s, 140);
 
             var b = Btn(r, s);
-            Color fill = on ? Ui.Mix(Ui.Card, Color.White, hot ? 0.16f : 0.09f) : Ui.Mix(Ui.Accent, Ui.Card, hot ? 0f : 0.08f);
+            Color fill = on ? Ui.Raise(hot ? 0.16f : 0.09f) : Ui.Mix(Ui.Accent, Ui.Card, hot ? 0f : 0.08f);
             using (var bp = Ui.Round(b, 10 * s)) using (var bb = new SolidBrush(fill)) g.FillPath(bb, bp);
             using (var tb = new SolidBrush(on ? Ui.Text : Ui.Bg))
                 g.DrawString(on ? Tr.T("Hapus", "Remove") : Tr.T("Tambah", "Add"), Ui.F(13 * s, true), tb, b, Ui.CenterMid);
@@ -215,7 +235,7 @@ sealed class SettingsForm : Form
                 g.DrawString(Tr.T("Judul lagu", "Song title"), Ui.F(12.5f * s, true), wb, new RectangleF(pr.X + 43 * s, pr.Y + 3 * s, 90 * s, 17 * s), Ui.LeftMid);
                 g.DrawString(Tr.T("Artis", "Artist"), Ui.F(11f * s), db, new RectangleF(pr.X + 43 * s, pr.Y + 19 * s, 90 * s, 15 * s), Ui.LeftMid);
             }
-            using var bar = new SolidBrush(Ui.Accent);
+            using var bar = new SolidBrush(Color.FromArgb(236, 236, 236));      // pilnya sendiri selalu gelap
             for (int i = 0; i < 10; i++)
             {
                 float env = 1f - Math.Abs(i - 4.5f) / 6f;
@@ -280,7 +300,7 @@ sealed class SettingsForm : Form
             var b = Box(r, s);
             bool open = cv.DropdownOpenFor(this), hot = zone == 1;
             using var p = Ui.Round(b, 12 * s);
-            using (var fb = new SolidBrush(Ui.Mix(Ui.Card, Color.White, hot || open ? 0.12f : 0.08f))) g.FillPath(fb, p);
+            using (var fb = new SolidBrush(Ui.Raise(hot || open ? 0.12f : 0.08f))) g.FillPath(fb, p);
             using (var pen = new Pen(open ? Ui.Alpha(Ui.Accent, 130) : (hot ? Ui.Alpha(Ui.Accent, 60) : Ui.Line), Math.Max(1f, s))) g.DrawPath(pen, p);
 
             using var tb = new SolidBrush(Ui.Text);
@@ -373,7 +393,7 @@ sealed class SettingsForm : Form
         string[] _titles => _navNames;
         string[] _subs => new[]
         {
-            Tr.T("Pengaturan umum bar dan bahasa.", "General bar and language settings."),
+            Tr.T("Pengaturan umum bar, bahasa, dan tema.", "General bar, language and theme settings."),
             Tr.T("Tambah atau hapus pil di taskbar.", "Add or remove pills on the taskbar."),
             Tr.T("Musik yang tinggal di taskbar.", "Music that lives in your taskbar.")
         };
@@ -452,6 +472,9 @@ sealed class SettingsForm : Form
                 {
                     new DropdownRow("Bahasa / Language", Tr.T("Bahasa tampilan", "Display language"), new[] { "Indonesia", "English" },
                         () => Settings.Lang, v => { Settings.Lang = v; Settings.Save(); WeatherService.ClearCache(); WeatherService.Notify(); WeatherService.Refresh(); }),
+                    new DropdownRow(Tr.T("Tema", "Theme"), Tr.T("Warna menu tray dan jendela ini", "Color of the tray menu and this window"),
+                        new[] { Tr.T("Ikut Windows", "Match Windows"), Tr.T("Gelap", "Dark"), Tr.T("Terang", "Light") },
+                        () => Settings.Theme, v => { Settings.Theme = v; Settings.Save(); }),
                     new DropdownRow(Tr.T("Cara membuka popup", "How to open the popup"), Tr.T("Arahkan kursor ke pil, atau klik pilnya", "Point at a pill, or click it"), new[] { "Hover", Tr.T("Klik", "Click") },
                         () => Settings.PopupMode, v => { Settings.PopupMode = v; Settings.Save(); }),
                     new DropdownRow(Tr.T("Monitor", "Monitor"), Tr.T("Tempat bar tampil", "Where the bar appears"),
@@ -493,6 +516,14 @@ sealed class SettingsForm : Form
             if (FindForm() is { } f) f.Text = Tr.T("Pengaturan IslandBar", "IslandBar Settings");
             _scroll = Math.Clamp(_scroll, 0f, MaxScroll(S));
             LayoutBox(); Invalidate();
+        }
+
+        public void Retheme()
+        {
+            BackColor = Ui.Bg;
+            _box2.BackColor = Ui.Input;
+            _box2.ForeColor = Ui.Text;
+            Invalidate();
         }
 
         float S => Math.Max(1f, DeviceDpi / 96f);
@@ -684,9 +715,9 @@ sealed class SettingsForm : Form
             var st = g.Save();
             g.TranslateTransform(0, -(1f - e) * 6 * s);                       // turun sedikit saat membuka, naik saat menutup
             var sh = _ddRect; sh.Offset(0, 3 * s);
-            using (var sp = Ui.Round(sh, 14 * s)) using (var sb = new SolidBrush(Color.FromArgb((int)(90 * e), 0, 0, 0))) g.FillPath(sb, sp);
+            using (var sp = Ui.Round(sh, 14 * s)) using (var sb = new SolidBrush(Color.FromArgb((int)((Ui.Light ? 34 : 90) * e), 0, 0, 0))) g.FillPath(sb, sp);
             using var p = Ui.Round(_ddRect, 14 * s);
-            using (var fb = new SolidBrush(Ui.Alpha(Ui.Mix(Ui.Card, Color.White, 0.10f), (int)(255 * e)))) g.FillPath(fb, p);
+            using (var fb = new SolidBrush(Ui.Alpha(Ui.Light ? Ui.Card : Ui.Raise(0.10f), (int)(255 * e)))) g.FillPath(fb, p);
             using (var pen = new Pen(Ui.Alpha(Ui.Line, (int)(Ui.Line.A * e)), Math.Max(1f, s))) g.DrawPath(pen, p);
             for (int i = 0; i < dd.Count; i++)
             {
@@ -917,7 +948,7 @@ sealed class SettingsForm : Form
                 else if (hot)
                 {
                     using var p = Ui.Round(r, 12 * s);
-                    using var fb = new SolidBrush(Ui.Alpha(Color.White, 13));
+                    using var fb = new SolidBrush(Ui.Veil(13));
                     g.FillPath(fb, p);
                 }
 
@@ -958,7 +989,7 @@ sealed class SettingsForm : Form
                 var rr = new RectangleF(card.X, y, card.Width, row.Height * s);
                 bool hot = i == _hotRow;
                 if (hot && row.Highlight)
-                    using (var hb = new SolidBrush(Ui.Alpha(Color.White, 9))) g.FillRectangle(hb, rr);
+                    using (var hb = new SolidBrush(Ui.Veil(9))) g.FillRectangle(hb, rr);
                 row.Paint(g, rr, hot ? _hotZone : -1, s, this);
                 if (_kbShow && Focused && i == _kbRow)
                 {
@@ -1002,7 +1033,7 @@ sealed class SettingsForm : Form
                 bool on = _sbHot || _sbDrag;
                 float tw = (on ? 6f : 3f) * s;
                 using var sp = Ui.Round(new RectangleF(Width - 9 * s - tw / 2f, th.Y, tw, th.Height), tw / 2f);
-                using var sbr = new SolidBrush(Ui.Alpha(Color.White, on ? 96 : 46));
+                using var sbr = new SolidBrush(Ui.Veil(on ? 96 : 46));
                 g.FillPath(sbr, sp);
             }
         }
