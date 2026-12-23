@@ -40,6 +40,7 @@ a{color:var(--link);text-underline-offset:4px;text-decoration-thickness:1px}a,bu
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,#0000);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .nav{transition:background-color .3s,color .3s}.nav.dk{background:#000c;color:#f4f5f7}
 header{display:flex;align-items:center;gap:28px;height:52px;font-size:15px}header a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}header nav{display:flex;gap:28px}header nav a:hover{text-decoration:underline}.logo{gap:9px;font-weight:700;margin-right:auto}
+.lng{display:flex;gap:2px;margin-right:-10px}.lng button{border:0;background:none;padding:0;min-width:44px;min-height:44px;font-size:15px;font-weight:500;color:color-mix(in srgb,currentColor 72%,#0000)}.lng button:hover{color:inherit}.lng button[aria-pressed=true]{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
 .hero{overflow-x:clip;padding-top:clamp(52px,6vw,84px)}.hero .head p{font-size:clamp(20px,2.3vw,28px);line-height:1.35;color:var(--ink);max-width:24em;letter-spacing:-.015em;font-weight:500}
 .stage{position:relative;margin-top:clamp(36px,4.2vw,58px);perspective:2000px;--t:0;--mx:0;--my:0;--sy:0}
 .hero .screen{height:clamp(560px,48vw,640px);border-radius:28px;transform-origin:50% 0;transform:rotateX(calc((1 - var(--t))*9deg)) scale(calc(.95 + .05*var(--t)))}
@@ -102,7 +103,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .under .txt{margin-left:auto}.under p{width:100%;font-size:16px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:860px){.open{grid-template-columns:1fr}.sky{object-position:22% 40%}}
-@media(max-width:600px){.nav{position:static}html{scroll-padding-top:20px}header{flex-wrap:wrap;gap:0 24px;padding-block:12px 0}header .logo{width:100%}header nav{gap:24px}.bar>span:first-child{display:none}.bar{gap:6px}.clock{font-size:12px;padding-left:4px}.pop{margin-inline:auto}.pick{display:grid;grid-template-columns:repeat(3,auto);gap:0 34px}.pick button{text-align:left}.under .txt{margin-left:0}}
+@media(max-width:600px){.nav{position:static}html{scroll-padding-top:20px}header{flex-wrap:wrap;gap:0 24px;padding-block:12px 0}header .logo{width:auto}header nav{order:2;width:100%}header nav{gap:24px}.bar>span:first-child{display:none}.bar{gap:6px}.clock{font-size:12px;padding-left:4px}.pop{margin-inline:auto}.pick{display:grid;grid-template-columns:repeat(3,auto);gap:0 34px}.pick button{text-align:left}.under .txt{margin-left:0}}
 
 
 .under{justify-content:center;text-align:center;margin-top:20px}.under .txt{margin-left:0}
@@ -149,14 +150,16 @@ table{width:100%;max-width:1000px;margin:clamp(40px,5vw,68px) auto 0;border-coll
 .more{max-width:640px;margin:52px auto 0;font-size:16.5px;color:var(--soft)}.more p+p{margin-top:14px}.more b{color:var(--ink)}
 footer{padding-block:28px 48px;font-size:15px;border-top:1px solid var(--line);background:var(--band)}footer nav{display:flex;flex-wrap:wrap;gap:0 30px}footer nav a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}footer nav a:hover{text-decoration:underline}footer p{margin-top:12px;max-width:52rem;color:var(--soft)}
 @media(max-width:900px){.tin{grid-template-columns:1fr;align-content:center;justify-items:start;gap:20px;padding-block:28px}.tw{height:170px}.tk{width:min(348px,100%);height:350px}.tk li:nth-child(n+4){display:none}.tpin::after{background:linear-gradient(#0a1734a8,#0a173459)}.fc.a{display:none}.stage{perspective:900px}.show{grid-template-columns:1fr 1fr;gap:36px 28px}.show img{order:-1;grid-column:1/-1;max-width:420px;margin-inline:auto}.show dl:first-child{text-align:left}}
-@media(max-width:700px){html{scroll-padding-top:0}.nav{position:static}header{height:auto;flex-wrap:wrap;padding-top:8px;gap:0 24px}header nav{gap:24px}.w{width:calc(100% - 36px)}.two,.get ol{grid-template-columns:1fr}.beh{display:block}.beh div+div{margin-top:32px}.hero .screen{height:560px}.isl{--k:.62}.tb{justify-content:center;padding:0}.tb>span{display:none}
+@media(max-width:700px){html{scroll-padding-top:0}.nav{position:static}header{height:auto;flex-wrap:wrap;padding-top:8px;gap:0 24px}header nav{gap:24px;order:2;width:100%}.w{width:calc(100% - 36px)}.two,.get ol{grid-template-columns:1fr}.beh{display:block}.beh div+div{margin-top:32px}.hero .screen{height:560px}.isl{--k:.62}.tb{justify-content:center;padding:0}.tb>span{display:none}
 thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{display:block;padding:18px 0;border-top:1px solid var(--line)}tbody th,td,td:last-child{display:block;border:0;padding:2px 0;width:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,:root{animation:none!important;transition:none!important}html{scroll-behavior:auto}.grow{height:auto}.pin{position:relative}.hero .screen{transform:none}.fc{display:none}}
+@media(max-width:360px){.three{gap:6px}.tk li{gap:7px}.three div{padding-inline:7px 3px}.three span{font-size:12.5px}}
 </style>
 </head>
 <body>
 <div class="nav"><header class="w"><a class="logo" href="#atas"><img src="a/icon.png" width="26" height="26" alt="">IslandBar</a>
-  <nav aria-label="Utama"><a href="#musik">Musik</a><a href="#cuaca">Cuaca</a><a href="#privasi">Privasi</a><a href="#pasang">Pasang</a></nav></header></div>
+  <nav aria-label="Utama"><a href="#musik">Musik</a><a href="#cuaca">Cuaca</a><a href="#privasi">Privasi</a><a href="#pasang">Pasang</a></nav>
+  <div class="lng" id="lng" role="group" aria-label="Bahasa / Language"><button type="button" data-l="id" lang="id" aria-label="Bahasa Indonesia" aria-pressed="true">ID</button><button type="button" data-l="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header></div>
 <main id="atas">
 <section class="hero"><div class="w">
   <div class="head"><h1>IslandBar</h1><p>Lagu dan cuaca, tepat di sebelah jam Windows.</p>
@@ -167,7 +170,7 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
     <section class="pop" id="pw" aria-label="Contoh popup cuaca"><img class="bgi" id="wb" src="a/sun.webp" width="720" height="877" alt=""><div id="wx"></div></section>
     <section class="pop" id="pm" aria-label="Contoh popup musik" hidden><img class="bgi" src="a/cover-blur.webp" width="360" height="360" alt="" id="mb"><div>
       <div class="top"><div class="disc" id="disc" aria-hidden="true"></div><div><strong id="ti"></strong><span id="ar"></span></div></div>
-      <div class="lyr" id="lyr"></div>
+      <div class="lyr" id="lyr" lang="id"></div>
       <input type="range" id="seek" min="0" step="1" aria-label="Posisi lagu">
       <div class="tm"><span id="t0"></span><span id="t1"></span></div>
       <div class="ctl"><button id="ly" type="button" aria-pressed="true">Lirik</button><div>
@@ -188,8 +191,8 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
 <section class="grow" id="grow" style="margin-top:clamp(88px,10vw,144px)"><div class="pin" id="pin">
   <div class="say"><h2>Kecil saat kamu bekerja.</h2><h2>Terbuka saat kamu butuh.</h2></div>
   <div class="tb" aria-hidden="true"><span>19.42<br>23/12/2026</span>
-    <div class="isl"><div class="lg"><div><img src="a/cover.webp" width="64" height="64" alt=""><div><b>Halte Nomor Tujuh</b><span>Ruang Kayuh</span></div></div>
-      <p>Lampu jalan mulai menyala<br><span>Kau simpan hujan di saku</span><br><span>Kita pulang searah angin</span></p><u></u></div>
+    <div class="isl"><div class="lg"><div><img src="a/cover.webp" width="64" height="64" alt=""><div><b lang="id">Halte Nomor Tujuh</b><span lang="id">Ruang Kayuh</span></div></div>
+      <p lang="id">Lampu jalan mulai menyala<br><span>Kau simpan hujan di saku</span><br><span>Kita pulang searah angin</span></p><u></u></div>
       <div class="sm"><img src="a/cover.webp" width="48" height="48" alt=""><span><i style="height:12px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:22px"></i><i style="height:34px"></i><i style="height:26px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:12px"></i></span></div></div></div>
 </div></section>
 
@@ -202,7 +205,7 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
 
 <section class="sec gray"><div class="w">
   <div class="head"><h2>Klik liriknya. Lagunya ikut.</h2><p>Lirik berjalan mengikuti lagu. Klik satu baris untuk pindah ke bagian itu.</p></div>
-  <div class="sheet" id="sheet" role="group" aria-label="Lirik contoh"></div><p class="now soft"><span id="now"></span></p>
+  <div class="sheet" id="sheet" lang="id" role="group" aria-label="Lirik contoh"></div><p class="now soft"><span id="now"></span></p>
   <div class="two"><div><h3>Maju dan mundur dari mana saja</h3><p>Tekan <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + panah kiri atau kanan. Tidak perlu pindah jendela.</p></div>
     <div><h3>Tidak hanya Spotify</h3><p>YouTube di browser dan VLC juga terbaca, begitu pula aplikasi lain di kontrol media Windows.</p></div></div>
 </div></section>
@@ -215,7 +218,7 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
   <div class="head"><h2>Gulir sekali lagi, semua rinciannya ada.</h2></div>
   <div class="show">
     <dl data-par=".07"><div><dt>Kualitas udara</dt><dd>AQI, PM2.5, PM10, ozon, dan NO₂</dd></div><div><dt>Indeks UV</dt><dd>Sampai jam berapa perlu tabir surya</dd></div><div><dt>Angin</dt><dd>Arah, kecepatan, dan embusan</dd></div><div><dt>Saran hari ini</dt><dd>Bawa payung, pakai masker, atau jemur pakaian</dd></div></dl>
-    <img data-par="-.05" src="a/detail.webp" width="722" height="879" loading="lazy" alt="Halaman detail cuaca: kualitas udara 112, indeks UV 9, matahari terbenam 18.04, arah angin, dan curah hujan.">
+    <img id="det" data-par="-.05" src="a/detail.webp" width="722" height="879" loading="lazy" alt="Halaman detail cuaca: kualitas udara 112, indeks UV 9, matahari terbenam 18.04, arah angin, dan curah hujan.">
     <dl data-par=".07"><div><dt>Matahari dan bulan</dt><dd>Jam terbit, terbenam, dan fase bulan</dd></div><div><dt>Hujan</dt><dd>Curah hari ini dan peluang 12 jam ke depan</dd></div><div><dt>Udara di sekitarmu</dt><dd>Kelembapan, jarak pandang, dan tekanan</dd></div><div><dt>Beberapa wilayah</dt><dd>Geser di touchpad untuk berpindah</dd></div></dl>
   </div>
 </div></section>
@@ -239,7 +242,7 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
     <tr><th scope="row">ipwho.is, ipapi.co</th><td>Alamat IP, untuk memperkirakan lokasi</td><td>Hanya jika lokasi Windows mati atau ditolak</td></tr>
     <tr><th scope="row">LRCLIB</th><td>Judul, artis, album, dan durasi lagu</td><td>Hanya jika Lirik aktif</td></tr>
   </tbody></table>
-  <p class="after">Suara dianalisis langsung untuk spektrum, tidak direkam. <a href="https://github.com/hafizhanfaa/IslandBar/blob/main/PRIVACY.md">Baca kebijakan privasi lengkap</a></p>
+  <p class="after">Suara dianalisis langsung untuk spektrum, tidak direkam. <a href="https://github.com/hafizhanfaa/IslandBar/blob/main/PRIVACY.md" id="priv">Baca kebijakan privasi lengkap</a></p>
 </div></section>
 
 <section class="sec gray get" id="pasang"><div class="w">
@@ -261,6 +264,117 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
 // tanpa Lenis (CDN gagal atau pengunjung meminta gerak minimal), halaman tetap bergulir seperti biasa
 addEventListener('DOMContentLoaded',()=>{if(window.Lenis&&!matchMedia('(prefers-reduced-motion:reduce)').matches)new Lenis({autoRaf:true,anchors:true,stopInertiaOnNavigate:true})});
 const $=i=>document.getElementById(i),R=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Bahasa: teks asli halaman ini Indonesia, padanan Inggrisnya di EN. Urutan pilihan: ?lang= di alamat, pilihan terakhir, lalu bahasa / zona waktu pengunjung
+const EN={
+ "Musik":"Music",
+ "Cuaca":"Weather",
+ "Privasi":"Privacy",
+ "Pasang":"Install",
+ "Utama":"Main",
+ "Lagu dan cuaca, tepat di sebelah jam Windows.":"Music and weather beside the Windows clock.",
+ "Unduh gratis":"Download for free",
+ "Lihat isinya":"See what it does",
+ "Contoh popup cuaca":"Sample weather popup",
+ "Contoh popup musik":"Sample music popup",
+ "Posisi lagu":"Song position",
+ "Lirik":"Lyrics",
+ "Lagu sebelumnya":"Previous song",
+ "Lagu berikutnya":"Next song",
+ "Tanpa suara":"No sound",
+ "Pil lagu, buka popup musik":"Song pill, open the music popup",
+ "Ganti cuaca":"Change the weather",
+ "Arahkan kursor atau klik pil di taskbar. Lagu dan data cuacanya hanya contoh.":"Hover over or click a pill on the taskbar. The songs and weather data are only samples.",
+ "Kecil saat kamu bekerja.":"Small while you work.",
+ "Terbuka saat kamu butuh.":"Open when you need it.",
+ "19.42":"19:42",
+ "Spektrum yang tahu arah suara.":"A spectrum that knows left from right.",
+ "Batang paling kiri mewakili speaker kiri, dan batang paling kanan speaker kanan. Warnanya diambil dari cover album.":"The leftmost bar is your left speaker, the rightmost bar your right. The color comes from the album cover.",
+ "Geser asal suaranya dari kiri ke kanan":"Move the sound from left to right",
+ "Kiri":"Left",
+ "Geser asal suaranya":"Move the sound",
+ "Kanan":"Right",
+ "Klik liriknya. Lagunya ikut.":"Click a lyric. The song follows.",
+ "Lirik berjalan mengikuti lagu. Klik satu baris untuk pindah ke bagian itu.":"Lyrics move with the song. Click a line to jump to that part.",
+ "Lirik contoh":"Sample lyrics",
+ "Maju dan mundur dari mana saja":"Skip from anywhere",
+ "Tekan":"Press",
+ "+ panah kiri atau kanan. Tidak perlu pindah jendela.":"+ the left or right arrow. No need to switch windows.",
+ "Tidak hanya Spotify":"Not only Spotify",
+ "YouTube di browser dan VLC juga terbaca, begitu pula aplikasi lain di kontrol media Windows.":"It also reads YouTube in a browser, VLC, and other apps that show up in the Windows media controls.",
+ "Langit di luar,":"The sky outside,",
+ "di dalam popup.":"inside the popup.",
+ "Gulir sekali lagi, semua rinciannya ada.":"Scroll once more for all the details.",
+ "Kualitas udara":"Air quality",
+ "AQI, PM2.5, PM10, ozon, dan NO₂":"AQI, PM2.5, PM10, ozone, and NO₂",
+ "Indeks UV":"UV index",
+ "Sampai jam berapa perlu tabir surya":"What time you can stop wearing sunscreen",
+ "Angin":"Wind",
+ "Arah, kecepatan, dan embusan":"Direction, speed, and gusts",
+ "Saran hari ini":"Today's advice",
+ "Bawa payung, pakai masker, atau jemur pakaian":"Bring an umbrella, wear a mask, or hang out the laundry",
+ "Halaman detail cuaca: kualitas udara 112, indeks UV 9, matahari terbenam 18.04, arah angin, dan curah hujan.":"Weather details page: air quality 112, UV index 9, sunset at 18:04, wind direction, and rainfall.",
+ "Matahari dan bulan":"Sun and moon",
+ "Jam terbit, terbenam, dan fase bulan":"Sunrise, sunset, and moon phase",
+ "Hujan":"Rain",
+ "Curah hari ini dan peluang 12 jam ke depan":"Today's rainfall and the chance over the next 12 hours",
+ "Udara di sekitarmu":"The air around you",
+ "Kelembapan, jarak pandang, dan tekanan":"Humidity, visibility, and pressure",
+ "Beberapa wilayah":"Several places",
+ "Geser di touchpad untuk berpindah":"Swipe on the touchpad to switch",
+ "Tahu kapan harus menyingkir.":"It knows when to get out of the way.",
+ "Menyingkir saat layar penuh":"Hides in full screen",
+ "Bar menghilang saat kamu main game atau menonton video layar penuh, lalu kembali sesudahnya.":"The bar disappears while you play a game or watch a full-screen video, then comes back afterwards.",
+ "Hemat saat charger dicabut":"Saves power when unplugged",
+ "Spektrum dan latar cuaca turun ke sekitar 30 fps. Bisa dimatikan di Pengaturan.":"The spectrum and weather background drop to about 30 fps. You can turn this off in Settings.",
+ "Refresh rate":"Refresh rate",
+ "Saat dicas, animasinya mengikuti layar, termasuk 120 dan 144 Hz.":"While plugged in, animations match your screen, including 120 and 144 Hz.",
+ "Monitor kedua":"Second monitor",
+ "Tampilkan bar di monitor utama, monitor kedua, atau keduanya.":"Show the bar on the main monitor, the second one, or both.",
+ "Bahasa":"Languages",
+ "Indonesia dan Inggris.":"Indonesian and English.",
+ "Privasimu tetap milikmu.":"Your privacy stays yours.",
+ "Tidak ada akun, iklan, atau analitik. IslandBar hanya menghubungi layanan di bawah ini, dan mereka bisa melihat alamat IP-mu seperti situs biasa.":"No accounts, ads, or analytics. IslandBar only contacts the services below, and they can see your IP address like any website can.",
+ "Layanan":"Service",
+ "Yang dikirim":"What is sent",
+ "Kapan":"When",
+ "Koordinat lokasimu dan semua wilayah yang kamu simpan, serta teks pencarian wilayah":"The coordinates of your location and every place you save, plus the text of place searches",
+ "Selama pil cuaca aktif":"While the weather pill is on",
+ "Koordinat lokasi Windows, untuk mencari nama kotanya":"Windows location coordinates, to look up the city name",
+ "Alamat IP, untuk memperkirakan lokasi":"IP address, to estimate your location",
+ "Hanya jika lokasi Windows mati atau ditolak":"Only if Windows location is off or denied",
+ "Judul, artis, album, dan durasi lagu":"Song title, artist, album, and length",
+ "Hanya jika Lirik aktif":"Only if Lyrics is on",
+ "Suara dianalisis langsung untuk spektrum, tidak direkam.":"Audio is analyzed live for the spectrum and never recorded.",
+ "Baca kebijakan privasi lengkap":"Read the full privacy policy",
+ "Unduh.":"Download.",
+ "Klik dua kali.":"Open.",
+ "Selesai.":"Done.",
+ "Satu file setup, sekitar 46 MB. Tidak perlu izin administrator. Gratis.":"One setup file, about 46 MB. No administrator rights needed. Free.",
+ "Unduh IslandBar-Setup.exe":"Download IslandBar-Setup.exe",
+ "Lihat kodenya di GitHub":"See the code on GitHub",
+ "Buka":"Open",
+ "yang baru diunduh.":"from your downloads.",
+ "Pilih apakah IslandBar ikut berjalan saat kamu masuk ke Windows.":"Choose whether IslandBar starts when you sign in to Windows.",
+ "Klik":"Click",
+ ". Dua pilnya muncul di sebelah jam.":". Both pills appear beside the clock.",
+ "Kalau muncul peringatan SmartScreen,":"If a SmartScreen warning appears,",
+ "pilih Info selengkapnya, lalu Tetap jalankan. Peringatan itu muncul karena file setup-nya belum ditandatangani secara digital.":"choose More info, then Run anyway. The warning appears because the setup file is not digitally signed yet.",
+ "Butuh Windows 10 versi 2004 atau lebih baru, 64-bit. Untuk menghapusnya, buka Pengaturan Windows, lalu Aplikasi.":"Requires 64-bit Windows 10 version 2004 or later. To remove it, open Windows Settings, then Apps.",
+ "Tautan proyek":"Project links",
+ "Kode sumber":"Source code",
+ "Semua rilis":"All releases",
+ "Laporkan masalah":"Report a problem",
+ "Lisensi MIT":"MIT license",
+ "© 2026 HFA. Lagu, artis, lirik, dan data cuaca di halaman ini hanya contoh. Di aplikasi, data cuaca berasal dari Open-Meteo dan BigDataCloud, lirik dari LRCLIB. Spotify, YouTube, VLC, dan Windows adalah merek dagang pemiliknya; IslandBar tidak berafiliasi dengan mereka.":"© 2026 HFA. The songs, artists, lyrics, and weather data on this page are only samples. In the app, weather data comes from Open-Meteo and BigDataCloud, and lyrics from LRCLIB. Spotify, YouTube, VLC, and Windows are trademarks of their owners; IslandBar is not affiliated with them.",
+ "IslandBar untuk Windows":"IslandBar for Windows",
+ "IslandBar menampilkan lagu yang sedang diputar dan cuaca di taskbar Windows. Gratis dan kode terbuka.":"IslandBar shows the song that is playing and the weather on the Windows taskbar. Free and open source."
+};
+const ask1=()=>{const u=new URLSearchParams(location.search).get('lang');if(u=='en'||u=='id')return u;try{const v=localStorage.getItem('lang');if(v=='en'||v=='id')return v}catch{}
+ return(navigator.languages||[navigator.language]).some(x=>/^(id|ms)\b/i.test(x))||/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'id':'en'};
+let L=ask1();const T=(a,b)=>L=='en'?b:a,norm=x=>x.replace(/\s+/g,' ').trim(),TX=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const k=norm(n.data);if(EN[k]&&!n.parentElement.closest('script,body [lang=id],#lit'))TX.push([n,n.data,n.data.replace(/^(\s*)[^]*?(\s*)$/,(_,a,b)=>a+EN[k]+b)])}}
+const AT=[...document.querySelectorAll('[aria-label],[alt]')].flatMap(e=>['aria-label','alt'].filter(a=>EN[e.getAttribute(a)]).map(a=>[e,a,e.getAttribute(a)]));
+const META=document.querySelector('meta[name=description]'),ttl=document.title,dsc=META.content,LIT=norm($('lit').textContent),PRV=$('priv').getAttribute('href');
 const sun='<circle cx="12" cy="12" r="6.5" fill="#ffd05c"/>',cl='<path d="M7 19a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 9.6 4.7 4.7 0 0 1 17.5 19z" fill="#edf2fb"/>',up='<g transform="translate(0,-4)">'+cl+'</g>';
 const IC={sun,part:'<circle cx="16.5" cy="8" r="5" fill="#ffd05c"/>'+cl,cloud:cl,
  rain:up+'<path d="M8 17l-1.3 4M12.5 17l-1.3 4M17 17l-1.3 4" stroke="#8fcbff" stroke-width="1.8" stroke-linecap="round"/>',
@@ -271,23 +385,24 @@ const IC={sun,part:'<circle cx="16.5" cy="8" r="5" fill="#ffd05c"/>'+cl,cloud:cl
 const ic=(k,z=22)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true" fill="none">${IC[k]}</svg>`;
 
 const WX=[
- {n:'Cerah',k:'sun',p:'Denpasar',t:31,h:32,l:25,al:'',f:35,hu:66,w:14,c:'#2d5196',d:['sun','sun','part','rain','part']},
- {n:'Hujan',k:'rain',p:'Bogor',t:26,h:29,l:23,al:'Hujan mungkin sampai malam',f:28,hu:91,w:9,c:'#3c4a60',d:['rain','rain','storm','part','part']},
- {n:'Petir',k:'storm',p:'Medan',t:27,h:31,l:24,al:'Badai petir, tetap di dalam',f:30,hu:88,w:22,c:'#363e60',d:['storm','rain','rain','cloud','part']},
- {n:'Salju',k:'snow',p:'Sapporo',t:-2,h:0,l:-7,al:'Jalan bisa licin',f:-6,hu:84,w:12,c:'#4d607a',d:['snow','snow','cloud','snow','sun']},
- {n:'Kabut',k:'fog',p:'Dieng',t:14,h:19,l:9,al:'Jarak pandang terbatas',f:13,hu:95,w:5,c:'#59636f',d:['fog','part','sun','rain','fog']},
- {n:'Malam',k:'night',p:'Kupang',t:24,h:32,l:22,al:'',f:25,hu:72,w:8,c:'#1a2850',d:['part','sun','sun','part','sun']}];
-const day=i=>i==0?'Hari ini':i==1?'Besok':new Date(Date.now()+864e5*i).toLocaleDateString('id-ID',{weekday:'long'});
-let sk=0,want=0;
-function weather(i){const x=WX[i],lo=x.l-1,hi=x.h+2;
+ {n:['Cerah','Clear'],k:'sun',p:'Denpasar',t:31,h:32,l:25,al:['',''],f:35,hu:66,w:14,c:'#2d5196',d:['sun','sun','part','rain','part']},
+ {n:['Hujan','Rain'],k:'rain',p:'Bogor',t:26,h:29,l:23,al:['Hujan mungkin sampai malam','Rain possible until tonight'],f:28,hu:91,w:9,c:'#3c4a60',d:['rain','rain','storm','part','part']},
+ {n:['Petir','Thunder'],k:'storm',p:'Medan',t:27,h:31,l:24,al:['Badai petir, tetap di dalam','Thunderstorm, stay indoors'],f:30,hu:88,w:22,c:'#363e60',d:['storm','rain','rain','cloud','part']},
+ {n:['Salju','Snow'],k:'snow',p:'Sapporo',t:-2,h:0,l:-7,al:['Jalan bisa licin','Roads may be slippery'],f:-6,hu:84,w:12,c:'#4d607a',d:['snow','snow','cloud','snow','sun']},
+ {n:['Kabut','Fog'],k:'fog',p:'Dieng',t:14,h:19,l:9,al:['Jarak pandang terbatas','Limited visibility'],f:13,hu:95,w:5,c:'#59636f',d:['fog','part','sun','rain','fog']},
+ {n:['Malam','Night'],k:'night',p:'Kupang',t:24,h:32,l:22,al:['',''],f:25,hu:72,w:8,c:'#1a2850',d:['part','sun','sun','part','sun']}];
+const day=i=>i==0?T('Hari ini','Today'):i==1?T('Besok','Tomorrow'):new Date(Date.now()+864e5*i).toLocaleDateString(T('id-ID','en-US'),{weekday:'long'}),three=x=>`<div class="three"><div><span>${T('Terasa','Feels like')}</span><b>${x.f}°</b></div><div><span>${T('Lembap','Humidity')}</span><b>${x.hu}%</b></div><div><span>${T('Angin','Wind')}</span><b>${x.w} ${T('km/j','km/h')}</b></div></div>`;
+let sk=0,want=0,cur=0;
+function wtext(i){const x=WX[i],lo=x.l-1,hi=x.h+2;
  const rows=x.d.map((k,j)=>{const a=x.l+[0,1,-1,0,1][j],b=x.h+[0,-1,1,2,0][j];return`<li><b>${day(j)}</b>${ic(k,20)}<span>${a}°</span><div class="rng"><i style="left:${(a-lo)/(hi-lo)*100}%;right:${(hi-b)/(hi-lo)*100}%"></i></div><b>${b}°</b></li>`}).join('');
- $('wx').innerHTML=`<b>${x.p}</b><div class="t">${x.t}°</div><div class="c">${x.n}<span>${x.h}° / ${x.l}°</span></div><div class="al">${x.al}</div><div class="three"><div><span>Terasa</span><b>${x.f}°</b></div><div><span>Lembap</span><b>${x.hu}%</b></div><div><span>Angin</span><b>${x.w} km/j</b></div></div><ol>${rows}</ol>`;
- $('wb').src=`a/${x.k}.webp`;$('bw').innerHTML=`<span>${x.t}°</span>${ic(x.k,28)}`;$('bw').setAttribute('aria-label',`Pil cuaca, ${x.t} derajat, ${x.n}, buka popup cuaca`);$('bw').style.backgroundColor=x.c;
+ $('wx').innerHTML=`<b>${x.p}</b><div class="t">${x.t}°</div><div class="c">${T(...x.n)}<span>${x.h}° / ${x.l}°</span></div><div class="al">${T(...x.al)}</div>${three(x)}<ol>${rows}</ol>`;
+ $('bw').innerHTML=`<span>${x.t}°</span>${ic(x.k,28)}`;$('bw').setAttribute('aria-label',T(`Pil cuaca, ${x.t} derajat, ${x.n[0]}, buka popup cuaca`,`Weather pill, ${x.t} degrees, ${x.n[1]}, open the weather popup`))}
+function weather(i){const x=WX[cur=i];wtext(i);$('wb').src=`a/${x.k}.webp`;$('bw').style.backgroundColor=x.c;
  R.dataset.w=x.k;const me=++want,n=$('s'+(sk^1)),o=$('s'+sk);n.src=`a/w-${x.k}.webp`;
  // tunggu gambarnya siap supaya pergantian langit tidak berkedip
  n.decode().catch(()=>{}).then(()=>{if(me!=want)return;n.classList.add('on');o.classList.remove('on');sk^=1});
  [...$('pick').querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',j==i));}
-$('pick').insertAdjacentHTML('beforeend',WX.map(x=>`<button type="button">${x.n}</button>`).join(''));
+$('pick').insertAdjacentHTML('beforeend',WX.map(x=>`<button type="button">${T(...x.n)}</button>`).join(''));
 let picked=false;
 [...$('pick').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{picked=true;weather(i);show('w')});
 // tema gelap dibuka dengan langit malam, sampai pengunjung memilih sendiri
@@ -295,7 +410,8 @@ const dark=()=>R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-colo
 new MutationObserver(()=>{picked=false;follow()}).observe(R,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',follow);
 
 let open='w';
-function show(k){open=k;$('pw').hidden=k!='w';$('pm').hidden=k!='m';$('bw').setAttribute('aria-expanded',k=='w');$('bm').setAttribute('aria-expanded',k=='m');$('hint').textContent=k=='w'?'Klik pil lagu untuk melihat liriknya':k=='m'?'Klik pil suhu untuk melihat cuacanya':'Klik salah satu pil untuk membukanya'}
+function show(k){open=k;$('pw').hidden=k!='w';$('pm').hidden=k!='m';$('bw').setAttribute('aria-expanded',k=='w');$('bm').setAttribute('aria-expanded',k=='m');hint()}
+const hint=()=>$('hint').textContent=open=='w'?T('Klik pil lagu untuk melihat liriknya','Click the song pill to see the lyrics'):open=='m'?T('Klik pil suhu untuk melihat cuacanya','Click the temperature pill to see the weather'):T('Klik salah satu pil untuk membukanya','Click either pill to open it');
 let byHover=0;
 for(const[b,k]of[['bw','w'],['bm','m']]){$(b).onpointerenter=e=>{if(e.pointerType=='mouse'&&open!=k){show(k);byHover=performance.now()}};$(b).onclick=()=>{if(performance.now()-byHover<600)return;show(open==k?'':k)}}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&open)show('')});
@@ -305,10 +421,10 @@ const SONG=[{t:'Halte Nomor Tujuh',a:'Ruang Kayuh',s:228,l:['Bus terakhir belum 
  {t:'Peron Tanpa Nama',a:'Ruang Kayuh',s:201,l:['Koperku penuh surat lama','Peluit pagi memanggil dua kali','Kutitip satu kursi kosong','Di jendela yang menghadap laut','Kereta tahu jalan pulang','Aku masih belajar arahnya','Peron ini tidak punya nama','Tapi kau selalu menemukannya']}];
 let si=0,pos=0,play=!calm,mv=!calm,ln=-1;
 const mm=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`,line=()=>Math.min(7,pos/(SONG[si].s/8)|0),jump=n=>{pos=n*SONG[si].s/8+.01;tick()};
-function lyr(){const n=line();if(n==ln)return;ln=n;const L=SONG[si].l,had=$('lyr').contains(document.activeElement);$('lyr').innerHTML=[0,1,2].map(j=>L[n+j]?`<button type="button" data-n="${n+j}">${L[n+j]}</button>`:'').join('');if(had)$('lyr').firstElementChild.focus();[...$('sheet').children].forEach((b,j)=>b.setAttribute('aria-current',j==n))}
-function tick(){const s=SONG[si];lyr();$('seek').value=pos;$('seek').style.setProperty('--v',pos/s.s*100+'%');$('seek').setAttribute('aria-valuetext',mm(pos));$('t0').textContent=mm(pos);$('now').textContent=`${s.t}, ${mm(pos)} dari ${mm(s.s)}`}
+function lyr(){const n=line();if(n==ln)return;ln=n;const Y=SONG[si].l,had=$('lyr').contains(document.activeElement);$('lyr').innerHTML=[0,1,2].map(j=>Y[n+j]?`<button type="button" data-n="${n+j}">${Y[n+j]}</button>`:'').join('');if(had)$('lyr').firstElementChild.focus();[...$('sheet').children].forEach((b,j)=>b.setAttribute('aria-current',j==n))}
+function tick(){const s=SONG[si];lyr();$('seek').value=pos;$('seek').style.setProperty('--v',pos/s.s*100+'%');$('seek').setAttribute('aria-valuetext',mm(pos));$('t0').textContent=mm(pos);$('now').textContent=`${s.t}, ${mm(pos)} ${T('dari','of')} ${mm(s.s)}`}
 function song(i){si=(i+2)%2;pos=0;ln=-1;const s=SONG[si];$('ti').textContent=s.t;$('ar').textContent=s.a;$('t1').textContent=mm(s.s);$('seek').max=s.s;for(const e of['disc','cv'])$(e).classList.toggle('b',si==1);$('mb').style.filter=si?'hue-rotate(150deg)':'';$('sheet').innerHTML=s.l.map((l,j)=>`<button type="button" data-n="${j}">${l}</button>`).join('');tick()}
-function state(){$('play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${play?'M7 5h4v14H7zM13.5 5h4v14h-4z':'M8 5l12 7-12 7z'}"/></svg>`;$('play').setAttribute('aria-label',play?'Jeda':'Putar');$('disc').style.animationPlayState=play&&mv?'running':'paused';document.body.classList.toggle('still',!mv);$('stop').textContent=mv?'Jeda gerakan':'Jalankan gerakan'}
+function state(){$('play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${play?'M7 5h4v14H7zM13.5 5h4v14h-4z':'M8 5l12 7-12 7z'}"/></svg>`;$('play').setAttribute('aria-label',play?T('Jeda','Pause'):T('Putar','Play'));$('disc').style.animationPlayState=play&&mv?'running':'paused';document.body.classList.toggle('still',!mv);$('stop').textContent=mv?T('Jeda gerakan','Pause motion'):T('Jalankan gerakan','Resume motion')}
 $('play').onclick=()=>{play=!play;if(play)mv=true;state()};
 $('stop').onclick=()=>{mv=!mv;play=mv;state()};
 $('prev').onclick=()=>pos>4?(pos=0,tick()):song(si-1);$('next').onclick=()=>song(si+1);
@@ -324,18 +440,18 @@ function bars(t){const c=$('pos').value/100*13;
 $('pos').oninput=()=>{$('pos').style.setProperty('--v',$('pos').value+'%');bars(performance.now())};
 let last=0;
 function loop(t){const dt=Math.min(.1,(t-last)/1e3);last=t;if(mv)bars(t);if(play){const o=pos|0;pos+=dt;if(pos>=SONG[si].s)song(si+1);else if((pos|0)!=o)tick()}requestAnimationFrame(loop)}
-const clock=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');$('ck').innerHTML=`${p(d.getHours())}.${p(d.getMinutes())}<br>${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`};
+const clock=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');$('ck').innerHTML=`${p(d.getHours())}${T('.',':')}${p(d.getMinutes())}<br>${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`};
 clock();setInterval(clock,5e3);
 follow();song(0);pos=60;tick();state();$('pos').oninput();requestAnimationFrame(loop);
 
 /* ---- Gerak saat digulir. Satu fungsi membaca posisi, lalu menulis transform dan opacity saja. ---- */
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=q=>q*q*(3-2*q),stage=$('stage'),grow=$('grow'),pin=$('pin'),trip=$('cuaca'),tpin=$('tpin'),nav=document.querySelector('.nav'),pars=[...document.querySelectorAll('[data-par]')];
-const TRIP=[[0,'Matahari menyala lembut di balik suhunya.'],[1,'Makin deras hujannya, makin banyak tetesnya.'],[2,'Kilat menyambar dari dasar awan.'],[3,'Serpihnya turun pelan.'],[5,'Bulannya mengikuti fase malam itu.']];
-$('tw').innerHTML=TRIP.map(([i,t])=>`<div><b>${WX[i].n}</b><p>${t}</p></div>`).join('');
-$('tk').innerHTML=TRIP.map(([i])=>{const x=WX[i],lo=x.l-1,hi=x.h+2;return`<div class="pop"><img class="bgi" src="a/${x.k}.webp" width="720" height="877" alt="" loading="lazy"><div><b>${x.p}</b><div class="t">${x.t}°</div><div class="c">${x.n}<span>${x.h}° / ${x.l}°</span></div><div class="three"><div><span>Terasa</span><b>${x.f}°</b></div><div><span>Lembap</span><b>${x.hu}%</b></div><div><span>Angin</span><b>${x.w} km/j</b></div></div><ol>${x.d.slice(0,4).map((k,j)=>{const a=x.l+[0,1,-1,0][j],b=x.h+[0,-1,1,2][j];return`<li><b>${day(j)}</b>${ic(k,20)}<span>${a}°</span><div class="rng"><i style="left:${(a-lo)/(hi-lo)*100}%;right:${(hi-b)/(hi-lo)*100}%"></i></div><b>${b}°</b></li>`}).join('')}</ol></div></div>`}).join('');
+const TRIP=[[0,['Matahari menyala lembut di balik suhunya.',"The sun glows softly behind the temperature."]],[1,['Makin deras hujannya, makin banyak tetesnya.',"The harder it rains, the more drops you see."]],[2,['Kilat menyambar dari dasar awan.',"Lightning strikes from the base of the clouds."]],[3,['Serpihnya turun pelan.',"Flakes drift down slowly."]],[5,['Bulannya mengikuti fase malam itu.',"The moon matches that night's phase."]]];
+const trips=()=>{$('tw').innerHTML=TRIP.map(([i,t])=>`<div><b>${T(...WX[i].n)}</b><p>${T(...t)}</p></div>`).join('');
+$('tk').innerHTML=TRIP.map(([i])=>{const x=WX[i],lo=x.l-1,hi=x.h+2;return`<div class="pop"><img class="bgi" src="a/${x.k}.webp" width="720" height="877" alt="" loading="lazy"><div><b>${x.p}</b><div class="t">${x.t}°</div><div class="c">${T(...x.n)}<span>${x.h}° / ${x.l}°</span></div>${three(x)}<ol>${x.d.slice(0,4).map((k,j)=>{const a=x.l+[0,1,-1,0][j],b=x.h+[0,-1,1,2][j];return`<li><b>${day(j)}</b>${ic(k,20)}<span>${a}°</span><div class="rng"><i style="left:${(a-lo)/(hi-lo)*100}%;right:${(hi-b)/(hi-lo)*100}%"></i></div><b>${b}°</b></li>`}).join('')}</ol></div></div>`}).join('');TW=[...$('tw').children];TK=[...$('tk').children]};let TW,TK;trips();
 tpin.insertAdjacentHTML('afterbegin',TRIP.map(([i])=>`<img class="ts" src="a/w-${WX[i].k}.webp" width="1600" height="900" alt="" loading="lazy">`).join(''));
-const TS=[...tpin.querySelectorAll('.ts')],TW=[...$('tw').children],TK=[...$('tk').children],TC=[...tpin.querySelectorAll('.tc')];
-const lit=$('lit');lit.innerHTML=lit.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const LW=[...lit.children];
+const TS=[...tpin.querySelectorAll('.ts')],TC=[...tpin.querySelectorAll('.tc')];
+const lit=$('lit');let LW;const words=()=>{lit.innerHTML=T(LIT,EN[LIT]).split(' ').map(w=>`<span>${w}</span>`).join(' ');LW=[...lit.children]};words();
 let sky=0,near=false;
 function scene(){
  const H=innerHeight,y=scrollY,g=grow.getBoundingClientRect(),t=trip.getBoundingClientRect(),l=lit.getBoundingClientRect(),P=calm?[]:pars.map(e=>{const b=e.parentElement.getBoundingClientRect();return b.bottom<-200||b.top>H+200?null:b.top+b.height/2-H/2});
@@ -357,7 +473,16 @@ function scene(){
  const n=calm?LW.length:Math.round(lim((H*.86-l.top)/(H*.42))*LW.length);LW.forEach((e,i)=>e.classList.toggle('on',i<n));
 }
 let sch=0;const ask=()=>{if(!sch)sch=requestAnimationFrame(()=>{sch=0;scene()})};
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);scene();
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('load',ask);
+// mengganti bahasa di tempat: posisi gulir, lagu, dan cuaca yang sedang dibuka tidak berubah
+function lang(l){L=l;const e=l=='en';R.lang=l;document.title=e?EN[ttl]:ttl;META.content=e?EN[dsc]:dsc;
+ for(const[n,a,b]of TX)n.data=e?b:a;for(const[x,a,v]of AT)x.setAttribute(a,e?EN[v]:v);
+ $('det').src=e?'a/detail-en.webp':'a/detail.webp';$('priv').href=PRV+(e?'#english':'#bahasa-indonesia');
+ [...$('pick').querySelectorAll('button')].forEach((b,i)=>b.textContent=T(...WX[i].n));[...$('lng').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));
+ wtext(cur);hint();state();tick();clock();trips();words();scene()}
+$('lng').onclick=e=>{const l=e.target.dataset.l;if(!l||l==L)return;lang(l);try{localStorage.setItem('lang',l)}catch{}
+ if(location.search){const u=new URL(location);u.searchParams.delete('lang');try{history.replaceState(null,'',u)}catch{}}};
+lang(L);
 
 // paralaks mengikuti kursor di layar pembuka, bergerak halus lalu berhenti sendiri
 let mx=0,my=0,tx=0,ty=0,go=0;const glide=()=>{mx+=(tx-mx)*.09;my+=(ty-my)*.09;stage.style.setProperty('--mx',mx.toFixed(3));stage.style.setProperty('--my',my.toFixed(3));go=mv&&Math.abs(tx-mx)+Math.abs(ty-my)>.003?requestAnimationFrame(glide):0};
