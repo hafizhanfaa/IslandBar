@@ -4,8 +4,8 @@ using IslandBar.Services;
 namespace IslandBar;
 
 /// <summary>
-/// Jendela Pengaturan bergaya IslandBar: sidebar navigasi (Umum / Pil / Tentang) dengan logo spektrum yang
-/// bergoyang, kartu pengaturan bersudut bulat, switch pil berkenop gelap, stepper pil, dan kolom input bernuansa lavender.
+/// Jendela Pengaturan bergaya IslandBar: sidebar navigasi (Umum / Pil / Tentang) dengan logo, kartu pengaturan
+/// bersudut bulat, dan pratinjau pil di potongan taskbar yang langsung mengikuti pilihan.
 /// Seluruh isi digambar sendiri pada satu kanvas (tanpa kontrol bawaan kecuali kolom teks). Setiap perubahan langsung disimpan.
 /// </summary>
 sealed class SettingsForm : Form
@@ -20,12 +20,12 @@ sealed class SettingsForm : Form
         _inst.Activate();
     }
 
-    const float W = 760, H = 600;
+    const float W = 800, H = 600;
     static float _stepDt = 1f;                       // selang frame (satuan 16,7 ms) untuk Row.Step
 
     SettingsForm()
     {
-        Text = Tr.T("IslandBar — Pengaturan", "IslandBar — Settings");
+        Text = Tr.T("Pengaturan IslandBar", "IslandBar Settings");
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -133,7 +133,17 @@ sealed class SettingsForm : Form
         }
     }
 
-    // Kartu pil: judul + keterangan, pratinjau tampilan pil, dan tombol Tambah / Hapus
+    // Jarak kosong yang memisahkan satu kartu dari kartu berikutnya
+    sealed class GapRow : Row
+    {
+        public override float Height => 14;
+        public override bool Highlight => false;
+        public override bool Hand(int zone) => false;
+        public override int Zone(PointF p, RectangleF r, float s) => -1;
+        public override void Paint(Graphics g, RectangleF r, int zone, float s, Canvas cv) { }
+    }
+
+    // Kartu pil: judul + keterangan, tombol Tambah / Hapus, dan pratinjau pil di potongan taskbar
     sealed class PillRow : Row
     {
         readonly int _kind;                                           // 0 pil lagu, 1 pil cuaca
@@ -143,11 +153,11 @@ sealed class SettingsForm : Form
         public PillRow(int kind, string title, string desc, Func<bool> get, Action<bool> set)
         { _kind = kind; Title = title; Desc = desc; _get = get; _set = set; }
 
-        public override float Height => 118;
+        public override float Height => 138;
         public override bool Highlight => false;
         public override bool Hand(int zone) => zone > 0;
 
-        static RectangleF Btn(RectangleF r, float s) => new(r.Right - 22 * s - 104 * s, r.Y + 14 * s, 104 * s, 34 * s);
+        static RectangleF Btn(RectangleF r, float s) => new(r.Right - 22 * s - 100 * s, r.Y + 17 * s, 100 * s, 34 * s);
         public override int Zone(PointF p, RectangleF r, float s) => Btn(r, s).Contains(p) ? 1 : 0;
         public override void Click(int zone) { if (zone == 1) _set(!_get()); }
 
@@ -157,64 +167,89 @@ sealed class SettingsForm : Form
             DrawText(g, r, s, 140);
 
             var b = Btn(r, s);
-            Color fill = on ? Ui.Mix(Ui.Card, Color.White, hot ? 0.16f : 0.08f) : Ui.Mix(Ui.Accent, Color.White, hot ? 0.15f : 0f);
-            using (var bp = Ui.Round(b, b.Height / 2)) using (var bb = new SolidBrush(fill)) g.FillPath(bb, bp);
-            using (var tb = new SolidBrush(on ? Ui.Text : Color.White))
+            Color fill = on ? Ui.Mix(Ui.Card, Color.White, hot ? 0.16f : 0.09f) : Ui.Mix(Ui.Accent, Ui.Card, hot ? 0f : 0.08f);
+            using (var bp = Ui.Round(b, 10 * s)) using (var bb = new SolidBrush(fill)) g.FillPath(bb, bp);
+            using (var tb = new SolidBrush(on ? Ui.Text : Ui.Bg))
                 g.DrawString(on ? Tr.T("Hapus", "Remove") : Tr.T("Tambah", "Add"), Ui.F(13 * s, true), tb, b, Ui.CenterMid);
 
-            var pr = new RectangleF(r.X + 22 * s, r.Y + 66 * s, (_kind == 0 ? 196 : 160) * s, 38 * s);
-            if (_kind == 0) PreviewMusic(g, pr, s); else PreviewWeather(g, pr, s);
+            var strip = new RectangleF(r.X + 22 * s, r.Y + 68 * s, r.Width - 44 * s, 54 * s);          // potongan taskbar
+            using (var sp = Ui.Round(strip, 12 * s)) using (var sb = new SolidBrush(Ui.Side)) g.FillPath(sb, sp);
+            var d = WeatherService.Data;
+            int kind = d != null ? WeatherService.Kind(d.Code) : 1;
+            bool day = d == null || d.IsDay;
+            float pw = _kind == 0 ? MusicW * s : WeatherW(g, d, s);
+            var pr = new RectangleF(strip.X + 8 * s, strip.Y + 8 * s, pw, 38 * s);
+            if (_kind == 0) PaintMusic(g, pr, s, on ? cv.Phase : 0.6); else PaintWeather(g, pr, s, d, kind, day);
             if (!on)
-                using (var ov = new SolidBrush(Ui.Alpha(Ui.Card, 170))) using (var op = Ui.Round(pr, 10 * s)) g.FillPath(ov, op);
+                using (var ov = new SolidBrush(Ui.Alpha(Ui.Side, 176))) using (var op = Ui.Round(RectangleF.Inflate(pr, s, s), 9 * s)) g.FillPath(ov, op);
         }
 
-        static void PreviewMusic(Graphics g, RectangleF pr, float s)
+        static float MusicW => Settings.CompactBar ? 100 : 206;
+
+        static float WeatherW(Graphics g, WxData? d, float s)
         {
-            using (var bp = Ui.Round(pr, 10 * s))
+            float w = 92 * s;
+            if (Settings.WeatherPill != 1) return w;
+            var (a, b) = Meta(d);
+            return w + 14 * s + Math.Max(g.MeasureString(a, Ui.F(12.5f * s, true), 10000, StringFormat.GenericTypographic).Width,
+                                         g.MeasureString(b, Ui.F(11f * s), 10000, StringFormat.GenericTypographic).Width);
+        }
+
+        static (string Top, string Bottom) Meta(WxData? d) =>
+            d != null ? BarForm.WxMeta(d) : (Tr.T("Cerah berawan", "Partly cloudy"), "32° / 24°   " + Tr.T("Terasa", "Feels") + " 33°");
+
+        static void PaintMusic(Graphics g, RectangleF pr, float s, double phase)
+        {
+            using (var bp = Ui.Round(pr, 8 * s))
             {
-                using (var lg = new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(pr.X, pr.Y - 1, pr.Width, pr.Height + 2), Color.FromArgb(0x3C, 0x30, 0x70), Color.FromArgb(0x24, 0x1C, 0x44), 90f)) g.FillPath(lg, bp);
+                using (var lg = new LinearGradientBrush(new RectangleF(pr.X, pr.Y - 1, pr.Width, pr.Height + 2), Color.FromArgb(58, 58, 58), Color.FromArgb(42, 42, 42), 90f)) g.FillPath(lg, bp);
                 using var pen = new Pen(Color.FromArgb(40, 255, 255, 255), Math.Max(1f, s)); g.DrawPath(pen, bp);
             }
-            var cv = new RectangleF(pr.X + 6 * s, pr.Y + 4 * s, 30 * s, 30 * s);
-            using (var cp = Ui.Round(cv, 5 * s))
-            using (var cg = new System.Drawing.Drawing2D.LinearGradientBrush(cv, Color.FromArgb(0xFF, 0x8A, 0x5B), Color.FromArgb(0xB0, 0x4B, 0xFF), 45f)) g.FillPath(cg, cp);
-            using (var wb = new SolidBrush(Color.White)) g.DrawString(Tr.T("Judul lagu", "Song title"), Ui.F(11.5f * s, true), wb, new RectangleF(pr.X + 43 * s, pr.Y + 3 * s, 86 * s, 17 * s), Ui.LeftMid);
-            using (var db = new SolidBrush(Color.FromArgb(170, 255, 255, 255))) g.DrawString(Tr.T("Artis", "Artist"), Ui.F(10f * s), db, new RectangleF(pr.X + 43 * s, pr.Y + 19 * s, 86 * s, 15 * s), Ui.LeftMid);
-            float[] hs = { 0.35f, 0.7f, 0.5f, 0.9f, 0.6f, 0.8f, 0.4f };
-            using var bar = new SolidBrush(Color.FromArgb(0xC0, 0x8B, 0xFF));
-            for (int i = 0; i < hs.Length; i++)
+            var cv = new RectangleF(pr.X + 4 * s, pr.Y + 4 * s, 30 * s, 30 * s);
+            using (var cp = Ui.Round(cv, 4 * s))
+            using (var cg = new LinearGradientBrush(cv, Color.FromArgb(150, 150, 150), Color.FromArgb(96, 96, 96), 60f)) g.FillPath(cg, cp);
+            if (!Settings.CompactBar)
             {
-                float h = 18 * s * hs[i], x = pr.Right - 10 * s - (hs.Length - i) * 4.6f * s;
-                g.FillRectangle(bar, x, pr.Y + pr.Height / 2 - h / 2, 2.8f * s, h);
+                using var wb = new SolidBrush(Color.White);
+                using var db = new SolidBrush(Color.FromArgb(180, 255, 255, 255));
+                g.DrawString(Tr.T("Judul lagu", "Song title"), Ui.F(12.5f * s, true), wb, new RectangleF(pr.X + 43 * s, pr.Y + 3 * s, 90 * s, 17 * s), Ui.LeftMid);
+                g.DrawString(Tr.T("Artis", "Artist"), Ui.F(11f * s), db, new RectangleF(pr.X + 43 * s, pr.Y + 19 * s, 90 * s, 15 * s), Ui.LeftMid);
+            }
+            using var bar = new SolidBrush(Ui.Accent);
+            for (int i = 0; i < 10; i++)
+            {
+                float env = 1f - Math.Abs(i - 4.5f) / 6f;
+                float h = 20 * s * Math.Clamp(env * (0.55f + 0.45f * (float)Math.Sin(phase * 3.2 + i * 1.7)), 0.14f, 1f);
+                using var bp2 = Ui.Round(new RectangleF(pr.Right - 10 * s - (10 - i) * 4.8f * s, pr.Y + pr.Height / 2 - h / 2, 3.2f * s, h), 0.85f * s);
+                g.FillPath(bar, bp2);
             }
         }
 
-        static void PreviewWeather(Graphics g, RectangleF pr, float s)
+        static void PaintWeather(Graphics g, RectangleF pr, float s, WxData? d, int kind, bool day)
         {
-            var d = WeatherService.Data;
-            int kind = d != null ? WeatherService.Kind(d.Code) : 2;
-            bool day = d == null || d.IsDay;
             var (top, bot) = WeatherArt.Sky(kind, day);
-            using var bp = Ui.Round(pr, 10 * s);
-            using (var lg = new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(pr.X, pr.Y - 1, pr.Width, pr.Height + 2), Color.FromArgb(240, BarForm.WxDark(top)), Color.FromArgb(240, BarForm.WxDark(bot)), 90f)) g.FillPath(lg, bp);
+            using var bp = Ui.Round(pr, 8 * s);
+            using (var lg = new LinearGradientBrush(new RectangleF(pr.X, pr.Y - 1, pr.Width, pr.Height + 2), Color.FromArgb(240, BarForm.WxDark(top)), Color.FromArgb(240, BarForm.WxDark(bot)), 90f)) g.FillPath(lg, bp);
+            float cy = pr.Y + pr.Height / 2f;
             var st = g.Save();
-            g.SetClip(bp, System.Drawing.Drawing2D.CombineMode.Intersect);
-            float px = pr.X + 22 * s * 0.9f, cy = pr.Y + pr.Height / 2f;
+            g.SetClip(bp, CombineMode.Intersect);
             BarForm.ArtRain = d?.Rain ?? 0f;
-            try { BarForm.DrawWxArt(g, kind, day, px, cy, s * 0.9f); } finally { BarForm.ArtRain = 0f; }
+            try { BarForm.DrawWxArt(g, kind, day, pr.Right + 4 * s, cy, s); } finally { BarForm.ArtRain = 0f; }
             g.Restore(st);
             using (var pen = new Pen(Color.FromArgb(44, 255, 255, 255), Math.Max(1f, s))) g.DrawPath(pen, bp);
-            string t = d != null ? WeatherService.Deg(d.Temp) : "30°C";
-            int k = t.IndexOf('°'); string num = k > 0 ? t.Substring(0, k) : t, unit = k > 0 ? t.Substring(k) : "";
-            using var tf = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap };
-            using var nf = new Font("Segoe UI", 20f * s * 0.9f, FontStyle.Regular, GraphicsUnit.Pixel);
-            using var uf = new Font("Segoe UI Light", 10.5f * s * 0.9f, FontStyle.Regular, GraphicsUnit.Pixel);
-            float nw = g.MeasureString(num, nf, 10000, tf).Width, ty = cy - nf.Height / 2f;
-            using (var wb = new SolidBrush(Color.White))
-            {
-                g.DrawString(num, nf, wb, px, ty, tf);
-                if (unit.Length > 0) g.DrawString(unit, uf, wb, px + nw + 0.5f * s, ty + nf.Height * 0.12f, tf);
-            }
+
+            string t = d != null ? WeatherService.Deg(d.Temp) : "30°";
+            float tx = pr.X + 11 * s;
+            using var wb = new SolidBrush(Color.White);
+            using var tf = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap };
+            g.DrawString(t, Ui.F(23 * s), wb, new RectangleF(tx, pr.Y, 80 * s, pr.Height), tf);
+            if (Settings.WeatherPill != 1) return;
+            float nw = g.MeasureString(t, Ui.F(23 * s), 10000, StringFormat.GenericTypographic).Width, mx = tx + nw + 18 * s;
+            using (var sep = new Pen(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(sep, mx - 9 * s, cy - 10 * s, mx - 9 * s, cy + 10 * s);
+            var (a, b) = Meta(d);
+            using var db = new SolidBrush(Color.FromArgb(216, 255, 255, 255));
+            g.DrawString(a, Ui.F(12.5f * s, true), wb, new RectangleF(mx, pr.Y + 3 * s, 200 * s, 17 * s), tf);
+            g.DrawString(b, Ui.F(11f * s), db, new RectangleF(mx, pr.Y + 19 * s, 200 * s, 15 * s), tf);
         }
     }
 
@@ -246,13 +281,13 @@ sealed class SettingsForm : Form
             bool open = cv.DropdownOpenFor(this), hot = zone == 1;
             using var p = Ui.Round(b, 12 * s);
             using (var fb = new SolidBrush(Ui.Mix(Ui.Card, Color.White, hot || open ? 0.12f : 0.08f))) g.FillPath(fb, p);
-            using (var pen = new Pen(open ? Ui.Alpha(Ui.Accent, 210) : (hot ? Ui.Alpha(Ui.Accent, 90) : Ui.Line), Math.Max(1f, s))) g.DrawPath(pen, p);
+            using (var pen = new Pen(open ? Ui.Alpha(Ui.Accent, 130) : (hot ? Ui.Alpha(Ui.Accent, 60) : Ui.Line), Math.Max(1f, s))) g.DrawPath(pen, p);
 
             using var tb = new SolidBrush(Ui.Text);
             g.DrawString(_opts[Value], Ui.F(14 * s, true), tb, new RectangleF(b.X + 14 * s, b.Y, b.Width - 40 * s, b.Height), Ui.LeftMid);
 
             float cx = b.Right - 18 * s, cy = b.Y + b.Height / 2, d = open ? -1f : 1f;
-            using var cp = new Pen(Ui.Accent, 1.8f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+            using var cp = new Pen(Ui.Dim, 1.8f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
             g.DrawLines(cp, new[] { new PointF(cx - 4.5f * s, cy - 2f * s * d), new PointF(cx, cy + 2.5f * s * d), new PointF(cx + 4.5f * s, cy - 2f * s * d) });
         }
     }
@@ -277,11 +312,11 @@ sealed class SettingsForm : Form
         {
             DrawText(g, r, s, 170);
             bool flash = Motion.Now < _flashUntil;
-            var col = flash || _accent ? Ui.Accent : Ui.Danger;
+            var col = flash || _accent ? Ui.Text : Ui.Mix(Ui.Text, Ui.Dim, 0.35f);
             var pl = Pill(r, s);
-            using var p = Ui.Round(pl, pl.Height / 2);
-            using (var fb = new SolidBrush(Ui.Alpha(col, zone > 0 ? 54 : 30))) g.FillPath(fb, p);
-            using (var pen = new Pen(Ui.Alpha(col, 100), Math.Max(1f, s))) g.DrawPath(pen, p);
+            using var p = Ui.Round(pl, 10 * s);
+            using (var fb = new SolidBrush(Ui.Alpha(col, zone > 0 ? 30 : 16))) g.FillPath(fb, p);
+            using (var pen = new Pen(Ui.Alpha(col, 46), Math.Max(1f, s))) g.DrawPath(pen, p);
             using var tb = new SolidBrush(col);
             g.DrawString(flash ? _done : _label, Ui.F(13 * s, true), tb, pl, Ui.CenterMid);
         }
@@ -312,18 +347,18 @@ sealed class SettingsForm : Form
 
         public override void Paint(Graphics g, RectangleF r, int zone, float s, Canvas cv)
         {
-            float lh = 56 * s, lx = r.X + 32 * s, ly = r.Y + (r.Height - lh) / 2;
+            float lh = 76 * s, lx = r.X + 28 * s, ly = r.Y + (r.Height - lh) / 2;
             Ui.Logo(g, lx, ly, lh, cv.Phase, true);
 
-            float tx = lx + Ui.LogoWidth(lh) + 28 * s, tw = r.Right - tx - 22 * s;
+            float tx = lx + Ui.LogoWidth(lh) + 24 * s, tw = r.Right - tx - 22 * s;
             using var tb = new SolidBrush(Ui.Text);
             using var db = new SolidBrush(Ui.Dim);
             g.DrawString("IslandBar", Ui.F(26 * s, true), tb, new RectangleF(tx, r.Y + 36 * s, tw, 34 * s), Ui.LeftMid);
             g.DrawString(_ver.Length > 0 ? $"{Tr.T("Versi", "Version")} {_ver}" : "IslandBar", Ui.F(13 * s), db, new RectangleF(tx, r.Y + 72 * s, tw, 20 * s), Ui.LeftMid);
             g.DrawString(Tr.T("Cover, lirik, dan spektrum audio di taskbar.", "Cover, lyrics and audio spectrum on your taskbar."), Ui.F(12.5f * s), db, new RectangleF(tx, r.Y + 94 * s, tw, 20 * s), Ui.LeftMid);
             var (credit, ok) = Credit.Get();
-            using var ab = new SolidBrush(ok ? Ui.Accent : Ui.Danger);
-            g.DrawString(ok ? credit : credit + Tr.T(" · kredit telah diubah dari aslinya", " · credit differs from the original"), Ui.F(12.5f * s, true), ab,
+            using var ab = new SolidBrush(ok ? Ui.Text : Ui.Danger);
+            g.DrawString(ok ? credit : credit + Tr.T(" (kredit telah diubah dari aslinya)", " (credit differs from the original)"), Ui.F(12.5f * s, true), ab,
                          new RectangleF(tx, r.Y + 116 * s, tw, 20 * s), Ui.LeftMid);
         }
     }
@@ -331,7 +366,7 @@ sealed class SettingsForm : Form
     //  Kanvas
     sealed class Canvas : Control
     {
-        const float SideW = 196, Pad = 30, CardY = 108;
+        const float SideW = 200, Pad = 30, CardY = 96;
 
         string[] _navNames => new[] { Tr.T("Umum", "General"), Tr.T("Pil", "Pills"), Tr.T("Tentang", "About") };
         readonly Glyph[] _navIcons = { Glyph.Display, Glyph.Sliders, Glyph.Info };
@@ -405,8 +440,8 @@ sealed class SettingsForm : Form
             _wave.Tick += (_, _) =>
             {
                 _phase += 0.0375 * Motion.Dt(ref _waveAt);      // kecepatan sama pada refresh rate berapa pun
-                if (_page == 2) Invalidate();
-                else Invalidate(new Rectangle(0, 0, (int)(SideW * S), (int)(100 * S)));
+                Invalidate(new Rectangle(0, 0, (int)(SideW * S), (int)(100 * S)));
+                if (_pgP >= 1f && _ddRow < 0 && _page > 0) Invalidate(Rectangle.Ceiling(RowRect(0, S)));      // spektrum di pratinjau pil lagu / logo di halaman Tentang
             };
         }
 
@@ -415,11 +450,11 @@ sealed class SettingsForm : Form
             {
                 new List<Row>
                 {
-                    new DropdownRow("Bahasa / Language", "Bahasa tampilan · Display language", new[] { "Indonesia", "English" },
+                    new DropdownRow("Bahasa / Language", Tr.T("Bahasa tampilan", "Display language"), new[] { "Indonesia", "English" },
                         () => Settings.Lang, v => { Settings.Lang = v; Settings.Save(); WeatherService.ClearCache(); WeatherService.Notify(); WeatherService.Refresh(); }),
-                    new DropdownRow(Tr.T("Cara membuka popup", "How to open the popup"), Tr.T("Hover: popup muncul saat kursor di atas pil · Klik: popup muncul saat pil diklik", "Hover: the popup opens when the cursor is over a pill · Click: it opens when you click a pill"), new[] { "Hover", Tr.T("Klik", "Click") },
+                    new DropdownRow(Tr.T("Cara membuka popup", "How to open the popup"), Tr.T("Arahkan kursor ke pil, atau klik pilnya", "Point at a pill, or click it"), new[] { "Hover", Tr.T("Klik", "Click") },
                         () => Settings.PopupMode, v => { Settings.PopupMode = v; Settings.Save(); }),
-                    new DropdownRow(Tr.T("Monitor", "Monitor"), Tr.T("Tempat bar tampil. Tanpa taskbar di monitor kedua, bar menempel di tepi bawahnya", "Where the bar appears. Without a taskbar on the second monitor, the bar sits on its bottom edge"),
+                    new DropdownRow(Tr.T("Monitor", "Monitor"), Tr.T("Tempat bar tampil", "Where the bar appears"),
                         new[] { Tr.T("Monitor utama", "Main monitor"), Tr.T("Monitor kedua", "Second monitor"), Tr.T("Kedua monitor", "Both monitors") },
                         () => Settings.Monitor, v => { Settings.Monitor = v; Settings.Save(); }),
                     new SwitchRow(Tr.T("Sembunyi saat layar penuh", "Hide in fullscreen"), Tr.T("Game atau video layar penuh, termasuk borderless", "Fullscreen games or videos, including borderless"),
@@ -431,15 +466,18 @@ sealed class SettingsForm : Form
                 {
                     new PillRow(0, Tr.T("Pil lagu", "Song pill"), Tr.T("Cover, judul, artis, dan spektrum audio", "Cover, title, artist and audio spectrum"),
                         () => Settings.MusicBar, v => { Settings.MusicBar = v; Settings.Save(); }),
-                    new PillRow(1, Tr.T("Pil cuaca", "Weather pill"), Tr.T("Ikon, kondisi, dan suhu wilayahmu", "Icon, condition and temperature for your region"),
+                    new GapRow(),
+                    new PillRow(1, Tr.T("Pil cuaca", "Weather pill"), Tr.T("Suhu dan suasana langit di wilayahmu", "Temperature and sky for your region"),
                         () => Settings.WeatherBar, v => { Settings.WeatherBar = v; Settings.Save(); }),
-                    new SwitchRow(Tr.T("Urutan bar manual", "Manual bar order"), Tr.T("Seret pil lagu atau cuaca untuk menukar urutannya seperti ikon taskbar; klik dua kali untuk urutan bawaan", "Drag the song or weather pill to swap their order like taskbar icons; double-click to restore the default order"),
+                    new GapRow(),
+                    new SwitchRow(Tr.T("Urutan bar manual", "Manual bar order"), Tr.T("Seret pil untuk menukar urutannya. Klik dua kali untuk urutan bawaan", "Drag pills to swap their order. Double-click for the default order"),
                         () => Settings.BarDrag, v => { Settings.BarDrag = v; Settings.Save(); })
                 },
                 new List<Row>
                 {
                     new HeroRow(VersionText()),
-                    new ActionRow(Tr.T("Privasi dan lisensi", "Privacy and licenses"), Tr.T("Data yang dibaca dan dikirim, sumber data, dan lisensi pihak ketiga", "Data that is read and sent, data sources, and third-party licenses"), Tr.T("Buka", "Open"), Tr.T("Dibuka", "Opened"),
+                    new GapRow(),
+                    new ActionRow(Tr.T("Privasi dan lisensi", "Privacy and licenses"), Tr.T("Data yang dibaca dan dikirim, serta lisensi pihak ketiga", "Data that is read and sent, and third-party licenses"), Tr.T("Buka", "Open"), Tr.T("Dibuka", "Opened"),
                         LegalForm.ShowSingle, true),
                     new ActionRow(Tr.T("Atur ulang pengaturan", "Reset settings"), Tr.T("Kembalikan semua opsi ke nilai bawaan", "Restore every option to its default"), Tr.T("Atur ulang", "Reset"), Tr.T("Selesai", "Done"),
                         () => { Settings.ResetDefaults(); _loading = true; _box2.Text = ""; _loading = false; WeatherService.Refresh(); })
@@ -452,7 +490,7 @@ sealed class SettingsForm : Form
             CloseDd(true);
             _pages = BuildPages(); _pagesLang = Settings.Lang;
             _box2.PlaceholderText = Tr.T("Otomatis", "Automatic");
-            if (FindForm() is { } f) f.Text = Tr.T("IslandBar — Pengaturan", "IslandBar — Settings");
+            if (FindForm() is { } f) f.Text = Tr.T("Pengaturan IslandBar", "IslandBar Settings");
             _scroll = Math.Clamp(_scroll, 0f, MaxScroll(S));
             LayoutBox(); Invalidate();
         }
@@ -657,7 +695,7 @@ sealed class SettingsForm : Form
                 if (i == _ddHot)
                 {
                     using var ip = Ui.Round(ir, 10 * s);
-                    using var hb = new SolidBrush(Ui.Alpha(Ui.Accent, (int)(40 * e)));
+                    using var hb = new SolidBrush(Ui.Alpha(Ui.Accent, (int)(24 * e)));
                     g.FillPath(hb, ip);
                 }
                 using var tb = new SolidBrush(Ui.Alpha(sel ? Ui.Accent : Ui.Text, (int)(255 * e)));
@@ -848,20 +886,6 @@ sealed class SettingsForm : Form
             float s = S, sw = SideW * s;
             g.Clear(Ui.Bg);
 
-            // cahaya lavender lembut di sudut kanan atas area isi
-            g.SetClip(new RectangleF(sw, 0, Width - sw, Height));
-            using (var gp = new GraphicsPath())
-            {
-                gp.AddEllipse(Width - 420 * s, -270 * s, 620 * s, 450 * s);
-                using var pg = new PathGradientBrush(gp)
-                {
-                    CenterColor = Ui.Alpha(Ui.Accent, 32),
-                    SurroundColors = new[] { Color.FromArgb(0, Ui.Accent) }
-                };
-                g.FillPath(pg, gp);
-            }
-            g.ResetClip();
-
             using (var sb = new SolidBrush(Ui.Side)) g.FillRectangle(sb, 0, 0, sw, Height);
             using (var lp = new Pen(Ui.Line, 1f)) g.DrawLine(lp, sw - 0.5f, 0, sw - 0.5f, Height);
 
@@ -872,13 +896,13 @@ sealed class SettingsForm : Form
 
         void PaintSidebar(Graphics g, float s, float sw)
         {
-            float lh = 28 * s, lx = 26 * s, ly = 28 * s;
+            float lh = 34 * s, lx = 24 * s, ly = 26 * s;
             Ui.Logo(g, lx, ly, lh, _phase, true);
             float tx = lx + Ui.LogoWidth(lh) + 12 * s;
             using (var tb = new SolidBrush(Ui.Text))
                 g.DrawString("IslandBar", Ui.F(17 * s, true), tb, new RectangleF(tx, 24 * s, sw - tx, 22 * s), Ui.LeftMid);
             using (var db = new SolidBrush(Ui.Dim))
-                g.DrawString("Pengaturan", Ui.F(11.5f * s), db, new RectangleF(tx, 45 * s, sw - tx, 16 * s), Ui.LeftMid);
+                g.DrawString(Tr.T("Pengaturan", "Settings"), Ui.F(12.5f * s), db, new RectangleF(tx, 45 * s, sw - tx, 17 * s), Ui.LeftMid);
 
             for (int i = 0; i < _navNames.Length; i++)
             {
@@ -887,11 +911,8 @@ sealed class SettingsForm : Form
                 if (sel)
                 {
                     using var p = Ui.Round(r, 12 * s);
-                    using var fb = new SolidBrush(Ui.Alpha(Ui.Accent, 34));
+                    using var fb = new SolidBrush(Ui.Alpha(Ui.Accent, 22));
                     g.FillPath(fb, p);
-                    using var ib = new SolidBrush(Ui.Accent);
-                    using var ip = Ui.Round(new RectangleF(r.X + 1 * s, r.Y + r.Height / 2 - 8 * s, 3 * s, 16 * s), 1.5f * s);
-                    g.FillPath(ib, ip);
                 }
                 else if (hot)
                 {
@@ -922,43 +943,56 @@ sealed class SettingsForm : Form
             g.DrawImage(_pgBmp, new Rectangle(0, (int)Math.Round((1f - e) * 10 * s), bw, bh), 0, 0, bw, bh, GraphicsUnit.Pixel, ia);      // halaman baru memudar masuk sambil naik sedikit
         }
 
+        // Satu kartu berisi baris first..end-1, dengan garis tipis di antaranya
+        void PaintGroup(Graphics g, float s, RectangleF card, int first, int end)
+        {
+            using var path = Ui.Round(card, 14 * s);
+            using (var fb = new SolidBrush(Ui.Card)) g.FillPath(fb, path);
+            var st = g.Save();
+            g.SetClip(path, CombineMode.Intersect);
+            float y = card.Y;
+            using var dl = new Pen(Ui.Line, 1f);
+            for (int i = first; i < end; i++)
+            {
+                var row = Rows[i];
+                var rr = new RectangleF(card.X, y, card.Width, row.Height * s);
+                bool hot = i == _hotRow;
+                if (hot && row.Highlight)
+                    using (var hb = new SolidBrush(Ui.Alpha(Color.White, 9))) g.FillRectangle(hb, rr);
+                row.Paint(g, rr, hot ? _hotZone : -1, s, this);
+                if (_kbShow && Focused && i == _kbRow)
+                {
+                    using var fp = Ui.Round(RectangleF.Inflate(rr, -4 * s, -3 * s), 11 * s);
+                    using var fpen = new Pen(Ui.Alpha(Ui.Accent, 210), Math.Max(1.5f, 2 * s));
+                    g.DrawPath(fpen, fp);
+                }
+                y += rr.Height;
+                if (i < end - 1) g.DrawLine(dl, card.X + 22 * s, y - 0.5f, card.Right - 22 * s, y - 0.5f);
+            }
+            g.Restore(st);
+            using var bp = new Pen(Ui.Line, Math.Max(1f, s));
+            g.DrawPath(bp, path);
+        }
+
         void PaintContentBody(Graphics g, float s)
         {
             float cx = ContentX(s), cw = ContentW(s);
             using (var tb = new SolidBrush(Ui.Text))
-                g.DrawString(_titles[_page], Ui.F(26 * s, true), tb, new RectangleF(cx, 28 * s, cw, 34 * s), Ui.LeftMid);
+                g.DrawString(_titles[_page], Ui.F(26 * s, true), tb, new RectangleF(cx, 20 * s, cw, 34 * s), Ui.LeftMid);
             using (var db = new SolidBrush(Ui.Dim))
-                g.DrawString(_subs[_page], Ui.F(13 * s), db, new RectangleF(cx, 62 * s, cw, 20 * s), Ui.LeftMid);
+                g.DrawString(_subs[_page], Ui.F(13 * s), db, new RectangleF(cx, 54 * s, cw, 20 * s), Ui.LeftMid);
 
-            var card = CardRect(s);
+            var area = CardRect(s);
             g.SetClip(new RectangleF(ContentX(s) - 8 * s, (CardY - 8) * s, ContentW(s) + 16 * s, Height - (CardY - 8) * s));
-            using (var path = Ui.Round(card, 16 * s))
+            float y = area.Y;
+            for (int i = 0; i < Rows.Count;)
             {
-                using (var fb = new SolidBrush(Ui.Card)) g.FillPath(fb, path);
-                g.SetClip(path, CombineMode.Intersect);
-                float y = card.Y;
-                using var dl = new Pen(Ui.Line, 1f);
-                for (int i = 0; i < Rows.Count; i++)
-                {
-                    var row = Rows[i];
-                    var rr = new RectangleF(card.X, y, card.Width, row.Height * s);
-                    bool hot = i == _hotRow;
-                    if (hot && row.Highlight)
-                        using (var hb = new SolidBrush(Ui.Alpha(Color.White, 9))) g.FillRectangle(hb, rr);
-                    row.Paint(g, rr, hot ? _hotZone : -1, s, this);
-                    if (_kbShow && Focused && i == _kbRow)
-                    {
-                        var fr = RectangleF.Inflate(rr, -4 * s, -3 * s);
-                        using var fp = Ui.Round(fr, 12 * s);
-                        using var fpen = new Pen(Ui.Alpha(Ui.Accent, 210), Math.Max(1.5f, 2 * s));
-                        g.DrawPath(fpen, fp);
-                    }
-                    y += rr.Height;
-                    if (i < Rows.Count - 1) g.DrawLine(dl, card.X + 22 * s, y - 0.5f, card.Right - 22 * s, y - 0.5f);
-                }
-                g.SetClip(new RectangleF(ContentX(s) - 8 * s, (CardY - 8) * s, ContentW(s) + 16 * s, Height - (CardY - 8) * s));
-                using var bp = new Pen(Ui.Line, Math.Max(1f, s));
-                g.DrawPath(bp, path);
+                if (Rows[i] is GapRow) { y += Rows[i].Height * s; i++; continue; }
+                int end = i;
+                float gh = 0f;
+                while (end < Rows.Count && Rows[end] is not GapRow) gh += Rows[end++].Height * s;
+                PaintGroup(g, s, new RectangleF(area.X, y, area.Width, gh), i, end);
+                y += gh; i = end;
             }
 
             g.ResetClip();

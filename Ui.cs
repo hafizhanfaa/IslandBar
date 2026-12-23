@@ -9,14 +9,14 @@ internal enum Glyph { Display, Sliders, Bolt, Info, Power }
 /// <summary>Warna, font, dan gambar dasar untuk jendela pengaturan dan menu tray.</summary>
 internal static class Ui
 {
-    public static readonly Color Bg = Color.FromArgb(24, 25, 30);
-    public static readonly Color Side = Color.FromArgb(20, 21, 25);
-    public static readonly Color Card = Color.FromArgb(35, 37, 44);
-    public static readonly Color Input = Color.FromArgb(28, 30, 36);
-    public static readonly Color Line = Color.FromArgb(54, 57, 66);
-    public static readonly Color Text = Color.FromArgb(240, 242, 246);
-    public static readonly Color Dim = Color.FromArgb(152, 158, 170);
-    public static readonly Color Accent = Color.FromArgb(104, 164, 255);
+    public static readonly Color Bg = Color.FromArgb(24, 24, 24);
+    public static readonly Color Side = Color.FromArgb(19, 19, 19);
+    public static readonly Color Card = Color.FromArgb(33, 33, 33);
+    public static readonly Color Input = Color.FromArgb(28, 28, 28);
+    public static readonly Color Line = Color.FromArgb(50, 50, 50);
+    public static readonly Color Text = Color.FromArgb(242, 242, 242);
+    public static readonly Color Dim = Color.FromArgb(160, 160, 160);
+    public static readonly Color Accent = Color.FromArgb(236, 236, 236);        // netral: penekanan memakai terang-gelap, bukan warna
     public static readonly Color Danger = Color.FromArgb(240, 92, 88);
 
     public static readonly bool IsWin11 = Environment.OSVersion.Version.Build >= 22000;
@@ -94,12 +94,12 @@ internal static class Ui
     {
         pos = Math.Clamp(pos, 0f, 1f);
         float w = 42 * s, h = 24 * s;
-        var track = Mix(Color.FromArgb(78, 82, 94), Accent, pos);
+        var track = Mix(Color.FromArgb(74, 74, 74), Accent, pos);
         using (var p = Round(new RectangleF(x, y, w, h), h / 2))
         using (var b = new SolidBrush(track)) g.FillPath(b, p);
         float r = (hot ? 8.5f : 8f) * s;
         float cx = x + 12 * s + (w - 24 * s) * pos, cy = y + h / 2;
-        using var kb = new SolidBrush(Color.White);
+        using var kb = new SolidBrush(Mix(Color.White, Bg, pos));             // kenop gelap di atas jalur terang saat menyala
         g.FillEllipse(kb, cx - r, cy - r, r * 2, r * 2);
     }
 
@@ -148,20 +148,34 @@ internal static class Ui
         g.SmoothingMode = sm;
     }
 
-    /// <summary>Logo spektrum: empat batang yang bergerak menurut fase saat memutar. Lebar = <see cref="LogoWidth"/>.</summary>
+    /// <summary>Logo IslandBar: layar biru, taskbar terang, dan pil hitam berisi cover + batang suara (bergerak saat memutar). Bujur sangkar bersisi h.</summary>
     public static void Logo(Graphics g, float x, float y, float h, double phase, bool playing)
     {
         var sm = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        float bw = h * 0.17f, gap = h * 0.10f, total = bw * 4 + gap * 3, x0 = x + (LogoWidth(h) - total) / 2f, mid = y + h / 2f;
-        for (int i = 0; i < 4; i++)
+        float u = h / 256f, d = 116 * u, split = 112 * u;
+        using (var tile = Round(new RectangleF(x, y, h, h), 58 * u))
+        using (var tb = new LinearGradientBrush(new RectangleF(x, y - 1, h, h + 2), Color.White, Color.FromArgb(0xC3, 0xD2, 0xEE), 90f)) g.FillPath(tb, tile);
+        using (var sky = new GraphicsPath())
         {
-            float k = playing ? 0.5f + 0.5f * (float)Math.Sin(phase * 3.0 + i * 1.3) : (i == 1 || i == 2 ? 0.75f : 0.45f);
-            float bh = h * (0.28f + 0.62f * k);
-            var r = new RectangleF(x0 + i * (bw + gap), mid - bh / 2f, bw, bh);
-            using var p = Round(r, bw / 2f);
-            using var b = new SolidBrush(Mix(Accent, Color.White, 0.18f * (i % 2)));
-            g.FillPath(b, p);
+            sky.AddArc(x, y, d, d, 180, 90);
+            sky.AddArc(x + h - d, y, d, d, 270, 90);
+            sky.AddLine(x + h, y + split, x, y + split);
+            sky.CloseFigure();
+            using var sb = new LinearGradientBrush(new RectangleF(x, y - 1, h, split + 2), Color.FromArgb(0x34, 0x68, 0xD6), Color.FromArgb(0x1F, 0x46, 0x9F), 90f);
+            g.FillPath(sb, sky);
+        }
+        using (var pill = Round(new RectangleF(x + 26 * u, y + 142 * u, 204 * u, 84 * u), 21 * u))
+        using (var pb = new SolidBrush(Color.FromArgb(0x0D, 0x11, 0x1D))) g.FillPath(pb, pill);
+        using (var cover = Round(new RectangleF(x + 40 * u, y + 156 * u, 56 * u, 56 * u), 10 * u))
+        using (var cb = new SolidBrush(Color.FromArgb(0xFF, 0x96, 0x70))) g.FillPath(cb, cover);
+        float[] rest = { 26f, 48f, 34f };
+        using var wb = new SolidBrush(Color.White);
+        for (int i = 0; i < 3; i++)
+        {
+            float bh = (playing ? 22f + 30f * (0.5f + 0.5f * (float)Math.Sin(phase * 3.0 + i * 1.7)) : rest[i]) * u;
+            using var bar = Round(new RectangleF(x + (150 + i * 23) * u, y + 184 * u - bh / 2f, 11 * u, bh), 5.5f * u);
+            g.FillPath(wb, bar);
         }
         g.SmoothingMode = sm;
     }

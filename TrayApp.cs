@@ -17,7 +17,7 @@ sealed class TrayApp : ApplicationContext
     {
         if (IsStartupEnabled()) RemoveStartupDelay();
         _bar = new BarForm();
-        _menu = new TrayMenu(IsStartupEnabled, SetStartup, SettingsForm.ShowSingle, () => { _bar2?.Hide(); _bar.FadeOutThen(ExitThread); }, () => _bar.NowPlaying);
+        _menu = new TrayMenu(_bar, () => { _bar2?.Hide(); _bar.FadeOutThen(ExitThread); });
 
         _tray = new NotifyIcon
         {
@@ -83,7 +83,7 @@ sealed class TrayApp : ApplicationContext
         return SystemIcons.Application;
     }
 
-    static bool IsStartupEnabled()
+    internal static bool IsStartupEnabled()
     {
         using var k = Registry.CurrentUser.OpenSubKey(RunKey);
         return k?.GetValue(AppName) != null;
@@ -127,7 +127,7 @@ sealed class TrayApp : ApplicationContext
         catch { }
     }
 
-    static void SetStartup(bool on)
+    internal static void SetStartup(bool on)
     {
         using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
         if (k == null) return;

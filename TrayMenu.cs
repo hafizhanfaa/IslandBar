@@ -4,36 +4,32 @@ using System.Runtime.InteropServices;
 namespace IslandBar;
 
 /// <summary>
-/// Menu klik-kanan ikon tray, digambar sendiri (bukan ContextMenuStrip): kartu gelap bersudut bulat dengan cahaya lavender,
-/// header berisi logo spektrum (bergoyang saat musik diputar) + lagu yang sedang diputar, baris bersorot halus,
-/// switch pil untuk "Mulai bersama Windows", dan tombol Keluar bernuansa merah muda.
-/// Menutup sendiri saat kehilangan fokus / Esc. Timer animasi hanya hidup selama menu terbuka.
+/// Menu klik ikon tray, digambar sendiri (bukan ContextMenuStrip): logo + nama (dan lagu bila ada musik), Pengaturan,
+/// "Mulai bersama Windows", lalu Keluar, dipisah garis tipis. Hanya warna netral. Menutup sendiri saat kehilangan fokus / Esc.
+/// Bisa dipakai dengan keyboard (panah atau Tab untuk berpindah, Enter / Spasi untuk memilih). Timer animasi hanya hidup selama menu terbuka.
 /// </summary>
 sealed class TrayMenu : Form
 {
     // Ukuran (DIP)
-    const float W = 288, H = 232, Pad = 8, ItemH = 42;
-    const int ItemSettings = 0, ItemStartup = 1, ItemExit = 2;
+    const float W = 276, Pad = 8, HeadH = 66, RowH = 42, Gap = 13;       // Gap = ruang garis pemisah
+    const int Open = 0, Startup = 1, Exit = 2, Count = 3;
 
-    readonly Func<bool> _getStartup;
-    readonly Action<bool> _setStartup;
-    readonly Action _openSettings, _exit;
-    readonly Func<(string Title, string Artist, bool Playing)?> _now;
-    long _tT;
+    readonly BarForm _bar;
+    readonly Action _exit;
     readonly FrameTimer _t = new() { Interval = 1 };
+    readonly float[] _hv = new float[Count];
 
-    float _s = 1f, _swPos;
-    int _hot = -1;
+    float _s = 1f, _startPos, _openP;
+    int _hot = -1, _kb = -1;
     bool _startup;
     double _phase;
-    long _hiddenAt;
+    long _hiddenAt, _tT, _openT0;
+    int _top;                                                        // posisi atas akhir (px); saat membuka menu naik ke sini
     (string Title, string Artist, bool Playing)? _np;
-    readonly float[] _hv = new float[3];
 
-    public TrayMenu(Func<bool> getStartup, Action<bool> setStartup, Action openSettings, Action exit,
-                    Func<(string Title, string Artist, bool Playing)?> now)
+    public TrayMenu(BarForm bar, Action exit)
     {
-        _getStartup = getStartup; _setStartup = setStartup; _openSettings = openSettings; _exit = exit; _now = now;
+        _bar = bar; _exit = exit;
 
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -44,15 +40,7 @@ sealed class TrayMenu : Form
         BackColor = Ui.Bg;
         Text = "IslandBar";
         Size = new Size(10, 10);
-
-        _t.Tick += (_, _) =>
-        {
-            float dt = Motion.Dt(ref _tT), k = Motion.K(0.30f, dt);
-            _phase += 0.05 * dt;
-            for (int i = 0; i < 3; i++) _hv[i] += ((_hot == i ? 1f : 0f) - _hv[i]) * k;
-            _swPos += ((_startup ? 1f : 0f) - _swPos) * k;
-            Invalidate();
-        };
+        _t.Tick += (_, _) => Frame();
     }
 
     protected override CreateParams CreateParams
@@ -76,24 +64,45 @@ sealed class TrayMenu : Form
         }
     }
 
+    void Frame()
+    {
+        float dt = Motion.Dt(ref _tT), k = Motion.K(0.30f, dt);
+        _phase += 0.05 * dt;
+        for (int i = 0; i < Count; i++) _hv[i] += ((_hot == i ? 1f : 0f) - _hv[i]) * k;
+        _startPos += ((_startup ? 1f : 0f) - _startPos) * k;
+        _np = _bar.NowPlaying;
+
+        if (_openP < 1f)                                         // membuka: memudar masuk sambil naik sedikit
+        {
+            _openP = Motion.Reduced ? 1f : Math.Clamp((Motion.Now - _openT0) / 170f, 0f, 1f);
+            float e = Motion.EaseOut(_openP);
+            Opacity = e;
+            Top = _top + (int)Math.Round((1f - e) * 12 * _s);
+        }
+        Invalidate();
+    }
+
     // Buka / tutup
     public void OpenAt(Point cursor)
     {
         if (Environment.TickCount64 - _hiddenAt < 250) return;    // klik ikon saat menu terbuka = menutup (bukan membuka lagi)
 
         _s = Math.Max(1f, DeviceDpi / 96f);
-        _np = _now();
-        _startup = _getStartup();
-        _swPos = _startup ? 1f : 0f;
-        _hot = -1;
+        _np = _bar.NowPlaying;
+        _startup = TrayApp.IsStartupEnabled();
+        _startPos = _startup ? 1f : 0f;
+        _hot = -1; _kb = -1;
         Array.Clear(_hv);
 
-        int w = (int)Math.Round(W * _s), h = (int)Math.Round(H * _s), m = (int)Math.Round(8 * _s);
+        int w = (int)Math.Round(W * _s), h = (int)Math.Round(PanelH * _s), m = (int)Math.Round(8 * _s);
         var wa = Screen.FromPoint(cursor).WorkingArea;
         int x = Math.Clamp(cursor.X - w / 2, wa.Left + m, Math.Max(wa.Left + m, wa.Right - w - m));
         int y = cursor.Y > wa.Bottom ? wa.Bottom - h - m
               : cursor.Y < wa.Top ? wa.Top + m
               : Math.Clamp(cursor.Y - h, wa.Top + m, Math.Max(wa.Top + m, wa.Bottom - h - m));
+        _top = y;
+        _openP = 0f; _openT0 = Motion.Now;
+        Opacity = Motion.Reduced ? 1 : 0;
         Bounds = new Rectangle(x, y, w, h);
 
         if (!Ui.IsWin11)                                         // Windows 10: bulatkan sudut dengan region
@@ -122,22 +131,14 @@ sealed class TrayMenu : Form
         if (!Visible) { _t.Stop(); _hiddenAt = Environment.TickCount64; }
     }
 
-    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-    {
-        if (keyData == Keys.Escape) { Hide(); return true; }
-        return base.ProcessCmdKey(ref msg, keyData);
-    }
+    // Tata letak (DIP, lalu dikali skala)
+    const float PanelH = HeadH + Gap / 2 + 2 * RowH + Gap + RowH + Pad;
+    RectangleF R(float x, float y, float w, float h) => new(x * _s, y * _s, w * _s, h * _s);
+    RectangleF Zone(int id) => R(Pad, HeadH + Gap / 2 + id * RowH + (id == Exit ? Gap : 0), W - 2 * Pad, RowH);
 
-    // Tata letak
-    RectangleF ItemRect(int i)
+    int Hit(Point p)
     {
-        float y = i switch { ItemSettings => 82f, ItemStartup => 124f, _ => 182f };
-        return new RectangleF(Pad * _s, y * _s, (W - 2 * Pad) * _s, ItemH * _s);
-    }
-
-    int HitItem(Point p)
-    {
-        for (int i = 0; i < 3; i++) if (ItemRect(i).Contains(p)) return i;
+        for (int i = 0; i < Count; i++) if (Zone(i).Contains(p)) return i;
         return -1;
     }
 
@@ -149,45 +150,27 @@ sealed class TrayMenu : Form
         float s = _s, w = Width, h = Height;
         g.Clear(Ui.Bg);
 
-        // cahaya lavender lembut di sudut kiri atas
-        using (var gp = new GraphicsPath())
+        PaintHead(g, s, w);
+        using (var lp = new Pen(Ui.Line, 1f))
         {
-            gp.AddEllipse(-90 * s, -120 * s, 320 * s, 250 * s);
-            using var pg = new PathGradientBrush(gp)
-            {
-                CenterColor = Ui.Alpha(Ui.Accent, 46),
-                SurroundColors = new[] { Color.FromArgb(0, Ui.Accent) }
-            };
-            g.FillPath(pg, gp);
+            float y1 = (float)Math.Round(HeadH * s) + 0.5f, y2 = (float)Math.Round((HeadH + Gap + 2 * RowH) * s) + 0.5f;
+            g.DrawLine(lp, 18 * s, y1, w - 18 * s, y1);
+            g.DrawLine(lp, 18 * s, y2, w - 18 * s, y2);
+        }
+        PaintRow(g, Open, Glyph.Sliders, Tr.T("Pengaturan", "Settings"));
+        PaintRow(g, Startup, Glyph.Bolt, Tr.T("Mulai bersama Windows", "Start with Windows"));
+        PaintRow(g, Exit, Glyph.Power, Tr.T("Keluar", "Exit"));
+        var st = Zone(Startup);
+        Ui.Switch(g, st.Right - 10 * s - 42 * s, st.Y + (st.Height - 24 * s) / 2, s, _startPos, _hv[Startup] > 0.3f);
+
+        if (_kb >= 0)                                            // cincin fokus keyboard
+        {
+            using var fp = Ui.Round(RectangleF.Inflate(Zone(_kb), -1.5f * s, -1.5f * s), 7 * s);
+            using var fpen = new Pen(Ui.Accent, Math.Max(1.5f, 2 * s));
+            g.DrawPath(fpen, fp);
         }
 
-        // header: logo spektrum + nama + lagu yang diputar
-        float lh = 28 * s, lx = 20 * s, ly = 18 * s;
-        bool playing = _np is { Playing: true };
-        Ui.Logo(g, lx, ly, lh, _phase, playing);
-        float tx = lx + Ui.LogoWidth(lh) + 14 * s, tw = w - tx - 18 * s;
-        using (var tb = new SolidBrush(Ui.Text))
-            g.DrawString("IslandBar", Ui.F(16 * s, true), tb, new RectangleF(tx, 15 * s, tw, 22 * s), Ui.LeftMid);
-
-        string np = _np is { } n
-            ? (n.Playing ? "" : "Dijeda · ") + (string.IsNullOrWhiteSpace(n.Artist) ? n.Title : $"{n.Title} — {n.Artist}")
-            : "Belum ada musik diputar";
-        using (var db = new SolidBrush(playing ? Ui.Mix(Ui.Dim, Ui.Accent, 0.55f) : Ui.Dim))
-            g.DrawString(np, Ui.F(12 * s), db, new RectangleF(tx, 38 * s, tw, 18 * s), Ui.LeftMid);
-
-        using (var lp = new Pen(Ui.Line, Math.Max(1f, s)))
-        {
-            g.DrawLine(lp, 18 * s, 70 * s, w - 18 * s, 70 * s);
-            g.DrawLine(lp, 18 * s, 172 * s, w - 18 * s, 172 * s);
-        }
-
-        // baris
-        DrawItem(g, ItemSettings, "Pengaturan", Glyph.Sliders, false);
-        DrawItem(g, ItemStartup, "Mulai bersama Windows", Glyph.Bolt, true);
-        DrawItem(g, ItemExit, "Keluar", Glyph.Power, false);
-
-        // tepi tipis (Windows 10 tanpa DWM)
-        if (!Ui.IsWin11)
+        if (!Ui.IsWin11)                                         // tepi tipis (Windows 10 tanpa DWM)
         {
             using var bp = new Pen(Ui.Line, Math.Max(1f, s));
             using var path = Ui.Round(new RectangleF(0.5f, 0.5f, w - 1, h - 1), 14 * s);
@@ -195,38 +178,60 @@ sealed class TrayMenu : Form
         }
     }
 
-    void DrawItem(Graphics g, int i, string label, Glyph glyph, bool hasSwitch)
+    // Kepala: logo, nama, dan lagu yang sedang diputar (bila ada)
+    void PaintHead(Graphics g, float s, float w)
     {
-        float s = _s, hv = _hv[i];
-        var r = ItemRect(i);
-        bool exit = i == ItemExit;
-        var tint = exit ? Ui.Danger : Color.White;
+        Ui.Logo(g, 18 * s, (HeadH - 34) / 2 * s, 34 * s, _phase, _np is { Playing: true });
+        float tx = 64 * s, tw = w - tx - 18 * s;
+        using var tb = new SolidBrush(Ui.Text);
+        if (_np is not { } n)
+        {
+            g.DrawString("IslandBar", Ui.F(16 * s, true), tb, new RectangleF(tx, 0, tw, HeadH * s), Ui.LeftMid);
+            return;
+        }
+        using var db = new SolidBrush(Ui.Dim);
+        g.DrawString("IslandBar", Ui.F(15 * s, true), tb, new RectangleF(tx, 13 * s, tw, 21 * s), Ui.LeftMid);
+        string np = (n.Playing ? "" : Tr.T("Dijeda: ", "Paused: ")) + (string.IsNullOrWhiteSpace(n.Artist) ? n.Title : $"{n.Title}, {n.Artist}");
+        g.DrawString(np, Ui.F(12.5f * s), db, new RectangleF(tx, 34 * s, tw, 18 * s), Ui.LeftMid);
+    }
 
+    void PaintRow(Graphics g, int id, Glyph glyph, string label)
+    {
+        float s = _s, hv = _hv[id];
+        var r = Zone(id);
         if (hv > 0.01f)
         {
-            using var hp = Ui.Round(r, 12 * s);
-            using var hb = new SolidBrush(Ui.Alpha(tint, (int)((exit ? 34 : 16) * hv)));
+            using var hp = Ui.Round(r, 8 * s);
+            using var hb = new SolidBrush(Ui.Alpha(Color.White, (int)(17 * hv)));
             g.FillPath(hb, hp);
         }
+        Ui.Icon(g, glyph, r.X + 22 * s, r.Y + r.Height / 2, s * 0.92f, Ui.Mix(Ui.Dim, Ui.Text, hv));
+        using var tb = new SolidBrush(Ui.Text);
+        g.DrawString(label, Ui.F(14 * s), tb, new RectangleF(r.X + 46 * s, r.Y, r.Width - 46 * s - (id == Startup ? 60 : 12) * s, r.Height), Ui.LeftMid);
+    }
 
-        var ic = exit ? Ui.Danger : Ui.Mix(Ui.Dim, Ui.Accent, hv);
-        Ui.Icon(g, glyph, r.X + 24 * s, r.Y + r.Height / 2, s, ic);
-
-        var tc = exit ? Ui.Mix(Ui.Text, Ui.Danger, 0.35f + 0.65f * hv) : Ui.Text;
-        float right = hasSwitch ? 66 * s : 14 * s;
-        using (var tb = new SolidBrush(tc))
-            g.DrawString(label, Ui.F(14 * s), tb, new RectangleF(r.X + 48 * s, r.Y, r.Width - 48 * s - right, r.Height), Ui.LeftMid);
-
-        if (hasSwitch)
-            Ui.Switch(g, r.Right - 14 * s - 42 * s, r.Y + (r.Height - 24 * s) / 2, s, _swPos, hv > 0.3f);
+    // Aksi
+    void Do(int id)
+    {
+        if (id == Startup)
+        {
+            _startup = !_startup;
+            TrayApp.SetStartup(_startup);
+            return;
+        }
+        Hide();
+        BeginInvoke(new Action(() => { if (id == Open) SettingsForm.ShowSingle(); else _exit(); }));
     }
 
     // Mouse
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        int i = HitItem(e.Location);
-        if (i != _hot) { _hot = i; Cursor = i >= 0 ? Cursors.Hand : Cursors.Default; }
+        _kb = -1;
+        int i = Hit(e.Location);
+        if (i == _hot) return;
+        _hot = i;
+        Cursor = i >= 0 ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseLeave(EventArgs e)
@@ -239,17 +244,26 @@ sealed class TrayMenu : Form
     {
         base.OnMouseUp(e);
         if (e.Button != MouseButtons.Left) return;
-        int i = HitItem(e.Location);
-        if (i < 0) return;
+        int i = Hit(e.Location);
+        if (i >= 0) Do(i);
+    }
 
-        if (i == ItemStartup)
+    // Keyboard
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        switch (keyData)
         {
-            _startup = !_startup;
-            _setStartup(_startup);
-            return;
+            case Keys.Escape: Hide(); return true;
+            case Keys.Down: case Keys.Right: case Keys.Tab: MoveKb(1); return true;
+            case Keys.Up: case Keys.Left: case Keys.Shift | Keys.Tab: MoveKb(-1); return true;
+            case Keys.Enter: case Keys.Space: if (_kb >= 0) Do(_kb); return true;
         }
-        Hide();
-        BeginInvoke(new Action(() => { if (i == ItemSettings) _openSettings(); else _exit(); }));
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    void MoveKb(int dir)
+    {
+        _kb = _kb < 0 ? (dir > 0 ? 0 : Count - 1) : (_kb + dir + Count) % Count;
     }
 
     protected override void Dispose(bool disposing)

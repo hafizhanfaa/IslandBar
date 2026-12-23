@@ -411,9 +411,16 @@ public sealed partial class LyricsPopup
             using var p = new Pen(c, w * S) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             G.DrawLine(p, x0 * S, y0 * S, x1 * S, y1 * S);
         }
-        public void Card(float x, float y, float w, float h, string title)
+        public void Card(float x, float y, float w, float h, string title, RectangleF[]? holes = null, float hr = 0f)
         {
-            Round(x, y, w, h, 12, Color.FromArgb(92, 12, 22, 44));
+            using (var b = new SolidBrush(Color.FromArgb(92, 12, 22, 44)))
+            using (var p = RoundRect(new RectangleF(x * S, y * S, w * S, h * S), 12 * S))
+            {
+                p.FillMode = FillMode.Alternate;                                  // holes = bagian yang tidak ikut digelapkan
+                if (holes != null)
+                    foreach (var o in holes) using (var hp = RoundRect(new RectangleF(o.X * S, o.Y * S, o.Width * S, o.Height * S), hr * S)) p.AddPath(hp, false);
+                G.FillPath(b, p);
+            }
             using (var p = RoundRect(new RectangleF(x * S + 0.5f, y * S + 0.5f, w * S - 1f, h * S - 1f), 12 * S))
             using (var e = new Pen(Color.FromArgb(30, 255, 255, 255), Math.Max(1f, S))) G.DrawPath(e, p);
             Text(title, x + 14, y + 9, w - 28, 11.5f, true, 190);
@@ -749,17 +756,22 @@ public sealed partial class LyricsPopup
 
         void CardAdvice(Pad2 q, List<Tip> adv, float x, float y, float h)
         {
-            q.Card(x, y, W - 40, h, Tr.T("Saran hari ini", "Today's advice"));
             float tw = (W - 40f - 28f - TileGap) / 2f;
+            var tiles = new RectangleF[adv.Count];
             for (int i = 0; i < adv.Count; i++)
             {
                 bool wide = i == adv.Count - 1 && i % 2 == 0;                      // jumlah ganjil: yang terakhir selebar kartu
-                float cx = x + 14 + i % 2 * (tw + TileGap), cy = y + AdvHead + i / 2 * (TileH + TileGap), w = wide ? W - 68f : tw;
-                q.Round(cx, cy, w, TileH, 13, Color.FromArgb(34, 255, 255, 255));
+                tiles[i] = new RectangleF(x + 14 + i % 2 * (tw + TileGap), y + AdvHead + i / 2 * (TileH + TileGap), wide ? W - 68f : tw, TileH);
+            }
+            q.Card(x, y, W - 40, h, Tr.T("Saran hari ini", "Today's advice"), tiles, 13);
+            for (int i = 0; i < adv.Count; i++)
+            {
+                float cx = tiles[i].X, cy = tiles[i].Y, w = tiles[i].Width;
+                q.Round(cx, cy, w, TileH, 13, Color.FromArgb(40, 255, 255, 255));       // langsung di atas langit, jadi warnanya sama dengan kotak Terasa / Lembap / Angin
                 q.Glyph(adv[i].Id, cx + 21, cy + TileH / 2f, 19f, 255);
                 float iw = w - 48f, h1 = q.High(adv[i].Title, iw, 12.5f, true), h2 = q.High(adv[i].Sub, iw, 11f, false), y0 = cy + (TileH - h1 - h2 - 1f) / 2f;
                 q.Flow(adv[i].Title, cx + 41, y0, iw, h1, 12.5f, true, 255);
-                q.Flow(adv[i].Sub, cx + 41, y0 + h1 + 1f, iw, h2, 11f, false, 200);
+                q.Flow(adv[i].Sub, cx + 41, y0 + h1 + 1f, iw, h2, 11f, false, 225);
             }
         }
 

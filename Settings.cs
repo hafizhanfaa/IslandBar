@@ -18,6 +18,7 @@ internal static class Settings
     public static string BarOrder { get; set; } = "MBW";             // urutan pil kiri ke kanan: M lagu, B baterai, W cuaca (diatur dengan seret)
     public static bool CompactBar { get; set; } = false;           // bar lagu ringkas: cover + spektrum saja
     public static bool CompactWeather { get; set; } = false;       // pil cuaca ringkas: ikon saja
+    public static int WeatherPill { get; set; } = 0;               // isi pil cuaca: 0 = ringkas (suhu), 1 = detail (suhu, kondisi, tertinggi / terendah, peluang hujan)
     public static bool BlurBackground { get; set; } = true;        // latar popup = cover diburamkan
     public static bool TrackTransition { get; set; } = true;       // crossfade saat lagu berganti
     public static bool SmartAccent { get; set; } = true;           // warna aksen: true = warna dominan cover, false = rata-rata cover
@@ -51,6 +52,7 @@ internal static class Settings
             Monitor = k?.GetValue(nameof(Monitor)) is int mo ? Math.Clamp(mo, 0, 2) : 0;
             CompactBar = B(k, nameof(CompactBar), false);
             CompactWeather = B(k, nameof(CompactWeather), false);
+            WeatherPill = k?.GetValue(nameof(WeatherPill)) is int wp ? Math.Clamp(wp, 0, 1) : 0;
             BarDrag = B(k, nameof(BarDrag), false);
             BarOrder = PillOrder.Norm(k?.GetValue(nameof(BarOrder)) as string ?? (B(k, "PillSwap", false) ? "WBM" : "MBW"));
             BlurBackground = B(k, nameof(BlurBackground), true);
@@ -84,6 +86,7 @@ internal static class Settings
             k.SetValue(nameof(Monitor), Math.Clamp(Monitor, 0, 2), RegistryValueKind.DWord);
             W(nameof(CompactBar), CompactBar);
             W(nameof(CompactWeather), CompactWeather);
+            k.SetValue(nameof(WeatherPill), Math.Clamp(WeatherPill, 0, 1), RegistryValueKind.DWord);
             W(nameof(BlurBackground), BlurBackground);
             W(nameof(TrackTransition), TrackTransition);
             W(nameof(SmartAccent), SmartAccent);
@@ -110,7 +113,7 @@ internal static class Settings
     /// <summary>Kembalikan semua pengaturan ke nilai bawaan.</summary>
     public static void ResetDefaults()
     {
-        PopupMode = 0; Monitor = 0; BarLeft = false; BarDrag = false; BarOrder = "MBW"; CompactBar = false; CompactWeather = false; SpectrumMode = 1; BlurBackground = true; TrackTransition = true; SmartAccent = true;
+        PopupMode = 0; Monitor = 0; BarLeft = false; BarDrag = false; BarOrder = "MBW"; CompactBar = false; CompactWeather = false; WeatherPill = 0; SpectrumMode = 1; BlurBackground = true; TrackTransition = true; SmartAccent = true;
         ClickLyricSeek = true; KeyboardSeek = true; SeekStepSec = 5; ScrollSpeed = 3;
         HideOnFullscreen = true; MusicBar = true; WeatherBar = true; WeatherAlerts = true; BatterySaver = true; Lang = 0; TempUnit = 0; WeatherCity = ""; WeatherPlaces = "";
         Save();

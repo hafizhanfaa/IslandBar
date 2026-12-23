@@ -144,8 +144,10 @@ public sealed class BarForm : Form
     }
     Pen? _wavePen;
     SolidBrush? _waveBrush;
+    readonly GraphicsPath _wavePath = new();
     readonly SolidBrush _white = new(Color.FromArgb(0xF5, 255, 255, 255));
     readonly SolidBrush _dim = new(Color.FromArgb(0xB3, 255, 255, 255));
+    readonly SolidBrush _dimWx = new(Color.FromArgb(0xD8, 255, 255, 255));              // baris kedua pil cuaca: latarnya langit yang lebih terang, jadi teksnya lebih pekat
     readonly SolidBrush _placeholder = new(Color.FromArgb(0xFF, 0x33, 0x33, 0x33));
     // alpha 1 (hampir transparan) supaya seluruh bar bisa menerima klik; alpha 0 akan tembus klik
     readonly SolidBrush _clear = new(Color.FromArgb(1, 0, 0, 0));
@@ -506,6 +508,7 @@ public sealed class BarForm : Form
             float wT = _info == null ? WxTempWidth(_mg!, t1) : _mg!.MeasureString(t1, _mFontT!, 10000, StringFormat.GenericTypographic).Width;
             float wA = _mg!.MeasureString(t2, _mFont!, 10000, StringFormat.GenericTypographic).Width;
             tw = _info == null ? Math.Max(wT, 20f) + 3 : Math.Clamp(Math.Max(wT, wA) + 11, MinTextW, MaxTextW);      // cuaca: lebar mengikuti isi; musik: lebih panjang dari batas = berjalan
+            if (WxDetail && WeatherService.Data is { } wdm) tw += WxMetaGap + WxMetaW(wdm) + WxMetaPad;             // pil cuaca detail: dua baris keterangan di kanan suhu
             wx = (_info == null ? WxIdleX : TextX) + tw + (_info == null ? 0 : 6); total = wx + rw + (_info == null ? 4 + WxArtR : 8);               // pil cuaca: ruang kanan = ruang kiri
         }
         if (Math.Abs(tw - _textW) < 0.5f && Math.Abs(_totalT - total) < 0.5f && Math.Abs(wx - _waveT) < 0.5f) return;
@@ -951,7 +954,7 @@ public sealed class BarForm : Form
                 WeatherArt.Icon(g, WeatherService.Kind(wd.Code), wd.IsDay, PadL * s + wsz / 2f, cy, wsz * 1.05f, 1f, wd.Rain);
             }
             if (CompactNow || wd == null) { _marqT.Stop(); return; }
-            if (_info == null) { DrawWxBack(g, wd!, WxIdleX * s, cy, s); DrawWxTemp(g, WxTitle(), WxIdleX * s, cy, s); }
+            if (_info == null) { DrawWxBack(g, wd!, WxIdleX * s, cy, s); DrawWxTemp(g, WxTitle(), WxIdleX * s, cy, s); if (WxDetail) DrawWxMeta(g, wd!, s, cy); }
             else DrawLine(g, 0, WxTitle(), _fontTitle!, _white, new RectangleF(TextX * s, TitleTop(s), _textW * s, 16 * s));
             if (_info != null) DrawLine(g, 1, WxSub(), _font!, _dim, new RectangleF(TextX * s, cy + 1 * s, _textW * s, 14 * s));
             if (_marquee) { _marqT0 = Motion.Now; if (!_marqT.Enabled) _marqT.Start(); }
@@ -1531,7 +1534,14 @@ public sealed class BarForm : Form
             float k = 0.38f * (1f - Math.Abs(i - c) / c);
             _waveBrush!.Color = Color.FromArgb(idleA,
                 (int)(baseCol.R + (255 - baseCol.R) * k), (int)(baseCol.G + (255 - baseCol.G) * k), (int)(baseCol.B + (255 - baseCol.B) * k));
-            g.FillRectangle(_waveBrush, x - bw / 2, cy - bh / 2f, bw, bh);   // ujung kotak
+            _wavePath.Reset();                                        // ujung sedikit membulat; satu path dipakai ulang supaya tidak ada alokasi tiap frame
+            float d = Math.Min(bw, 1.7f * s), bx = x - bw / 2, by = cy - bh / 2f;
+            _wavePath.AddArc(bx, by, d, d, 180, 90);
+            _wavePath.AddArc(bx + bw - d, by, d, d, 270, 90);
+            _wavePath.AddArc(bx + bw - d, by + bh - d, d, d, 0, 90);
+            _wavePath.AddArc(bx, by + bh - d, d, d, 90, 90);
+            _wavePath.CloseFigure();
+            g.FillPath(_waveBrush, _wavePath);
         }
         _waveBrush!.Color = baseCol;
     }
@@ -1560,10 +1570,52 @@ public sealed class BarForm : Form
 
     void DrawWxContent(Graphics gg, WxData d, float s, float cy)
     {
-        if (_info == null && !CompactNow) { DrawWxBack(gg, d, WxIdleX * s, cy, s); DrawWxTemp(gg, WxTitleOf(d), WxIdleX * s, cy, s); return; }
+        if (_info == null && !CompactNow) { DrawWxBack(gg, d, WxIdleX * s, cy, s); DrawWxTemp(gg, WxTitleOf(d), WxIdleX * s, cy, s); if (WxDetail) DrawWxMeta(gg, d, s, cy); return; }
         float wsz = Math.Max(1, (int)Math.Round(CoverSize * s));
         WeatherArt.Icon(gg, WeatherService.Kind(d.Code), d.IsDay, PadL * s + wsz / 2f, cy, wsz * 1.05f, 1f, d.Rain);
         if (!CompactNow) DrawWxTemp(gg, WxTitleOf(d), TextX * s, cy, s);
+    }
+
+    // Pil cuaca detail: garis pemisah tipis, lalu kondisi (atas) dan suhu tertinggi / terendah + peluang hujan atau suhu terasa (bawah)
+    bool WxDetail => _info == null && Settings.WeatherPill == 1;
+    const float WxMetaGap = 19f, WxMetaPad = 9f, WxMetaMax = 150f;       // jarak dari suhu, ruang tambahan sebelum gambar cuaca, lebar teks terbesar (dip)
+    StringFormat? _wxMf; Pen? _wxSep;
+
+    internal static (string Top, string Bottom) WxMeta(WxData d)
+    {
+        var next = d.Ahead(3);                                               // peluang hujan tertinggi dalam 3 jam ke depan
+        int pop = next.Count == 0 ? 0 : next.Max(x => x.Pop);
+        string tail = pop >= 30
+            ? (WeatherService.Kind(d.Code) == 7 ? Tr.T("Salju", "Snow") : Tr.T("Hujan", "Rain")) + $" {pop}%"
+            : Tr.T("Terasa", "Feels") + " " + WeatherService.Deg(d.Feels);
+        return (WeatherService.Label(d.Code), $"{WeatherService.Deg(d.Hi)} / {WeatherService.Deg(d.Lo)}   {tail}");
+    }
+
+    float WxMetaW(WxData d)
+    {
+        EnsureMeasure();
+        var (top, bottom) = WxMeta(d);
+        float wa = _mg!.MeasureString(top, _mFontT!, 10000, StringFormat.GenericTypographic).Width;
+        float wb = _mg.MeasureString(bottom, _mFont!, 10000, StringFormat.GenericTypographic).Width;
+        return Math.Min(WxMetaMax, Math.Max(wa, wb) + 3f);
+    }
+
+    void DrawWxMeta(Graphics g, WxData d, float s, float cy)
+    {
+        if (_fontTitle == null || _font == null) return;
+        var mf = _wxMf ??= new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        var sep = _wxSep ??= new Pen(Color.FromArgb(56, 255, 255, 255), 1f);
+        var shade = _wxSh ??= new SolidBrush(Color.FromArgb(46, 6, 16, 40));
+        var (top, bottom) = WxMeta(d);
+        float tx = (WxIdleX + Math.Max(WxTempWidth(g, WxTitleOf(d)), 20f) + 3f + WxMetaGap) * s, tw = WxMetaW(d) * s;
+        float lx = (float)Math.Round(tx - 10f * s) + 0.5f;
+        g.DrawLine(sep, lx, cy - 10f * s, lx, cy + 10f * s);
+        var r1 = new RectangleF(tx, TitleTop(s) - 0.5f * s, tw, 16f * s);
+        var r2 = new RectangleF(tx, cy + 1f * s, tw, 14f * s);
+        var o1 = r1; o1.Offset(0, 1f * s);
+        var o2 = r2; o2.Offset(0, 1f * s);
+        g.DrawString(top, _fontTitle, shade, o1, mf); g.DrawString(bottom, _font, shade, o2, mf);
+        g.DrawString(top, _fontTitle, _white, r1, mf); g.DrawString(bottom, _font, _dimWx, r2, mf);
     }
 
     // Dua lapisan isi (lama & baru) di atas satu latar yang sama: lama memudar & bergeser keluar, baru memudar & bergeser masuk; tidak ada kedipan latar
@@ -2568,7 +2620,7 @@ public sealed class BarForm : Form
             _cover?.Dispose(); _coverView?.Dispose();
             _font?.Dispose(); _fontTitle?.Dispose(); _fontWx?.Dispose(); _fontWxU?.Dispose(); _wxLayer?.Dispose();
             _wavePen?.Dispose(); _waveBrush?.Dispose();
-            _hvPath?.Dispose(); _hvBrush?.Dispose(); _hvPen?.Dispose(); _wxTf?.Dispose(); _rainTm?.Dispose(); _wxSh?.Dispose(); _wxHalo?.Dispose();
+            _hvPath?.Dispose(); _hvBrush?.Dispose(); _hvPen?.Dispose(); _wxTf?.Dispose(); _rainTm?.Dispose(); _wxSh?.Dispose(); _wxHalo?.Dispose(); _wxMf?.Dispose(); _wxSep?.Dispose(); _dimWx.Dispose(); _wavePath.Dispose();
             _white.Dispose(); _dim.Dispose();
             _placeholder.Dispose(); _clear.Dispose(); _fmt.Dispose();
         }

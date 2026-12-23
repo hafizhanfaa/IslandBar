@@ -3097,6 +3097,7 @@ public sealed partial class LyricsPopup : Form
             if (WeatherService.AutoSource != "Windows")                                                  // lokasi masih dari perkiraan IP: tawarkan jalan pintas ke pengaturan lokasi Windows
                 l.Add((new CfgRow(Tr.T("Aktifkan lokasi akurat (Windows)", "Enable accurate location (Windows)"), null, false, 2), _ => { _cfg = 0; WeatherService.EnableAccurateLocation(); }));
             Sw(Tr.T("Peringatan cuaca buruk", "Severe weather alerts"), () => Settings.WeatherAlerts, v => Settings.WeatherAlerts = v, WeatherService.Notify);
+            Sw(Tr.T("Pil cuaca compact", "Compact weather pill"), () => Settings.WeatherPill == 0, v => Settings.WeatherPill = v ? 0 : 1);
             Ch(Tr.T("Satuan suhu", "Temperature unit"), Settings.TempUnit == 1 ? "Fahrenheit" : Settings.TempUnit == 2 ? "Kelvin" : "Celsius",
                 d => Settings.TempUnit = (Settings.TempUnit + (d >= 0 ? 1 : 2)) % 3, WeatherService.Notify);
         }
